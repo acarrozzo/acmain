@@ -20,7 +20,7 @@ export const quickframeMarketplace: Project = {
   facts: [
     { label: "Role", value: "Sole product designer" },
     { label: "Time", value: "About 18 months" },
-    { label: "Team", value: "About six engineers, plus product and business partners" },
+    { label: "Team", value: "Eight engineers, plus product and business partners" },
   ],
   body: [
     {
@@ -28,7 +28,11 @@ export const quickframeMarketplace: Project = {
       alt: "The QuickFrame Marketplace wordmark on the product's deep blue gradient.",
       plate: true,
     },
-    "Before Marketplace, the process ran largely through a middleman exchanging emails between everyone involved. I joined at the beginning and designed the product from initial concepts through launch and ongoing improvements, working alongside about six engineers and partners across product and the business.",
+    "Before Marketplace, the process ran largely through a middleman exchanging emails between everyone involved. I joined at the beginning and designed the product from initial concepts through launch and ongoing improvements, working alongside eight engineers and partners across product and the business.",
+    {
+      demo: "marketplace-run",
+      caption: "Run one production from brief to delivery, then switch to the old way to see what Marketplace replaced. Invented brands, makers and prices.",
+    },
     {
       image: img("project-brief"),
       alt: "A brand's project view in QuickFrame Marketplace: the brief for a Onewheel fall campaign, with reference image, dates, language, a description, the services included and the deliverables the production will end with.",
@@ -61,6 +65,6 @@ export const quickframeMarketplace: Project = {
       caption:
         "Final delivery. Every cut and file moves through revision rounds to a completed state, and the brand downloads finished work from the same place the creator uploaded it.",
     },
-    "The platform remains in use, with feature development ending as the team moved to QuickFrame AI.",
+    "Marketplace was the predecessor to QuickFrame AI. Feature development ended when the team moved on to build it, and the platform remains in use.",
   ],
 };

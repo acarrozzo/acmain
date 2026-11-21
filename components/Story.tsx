@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { isAside, isFigure, isVideo, type Aside, type Block, type Figure, type Video } from "@/content/types";
+import { isAside, isDemo, isFigure, isHeading, isVideo, type Aside, type Block, type Demo, type Figure, type Heading, type Video } from "@/content/types";
+import { DemoBlock } from "./demos";
 import { ExternalMark } from "./ui";
 
 type GalleryApi = { figures: Figure[]; open: (i: number) => void };
@@ -97,7 +98,7 @@ export function Vid({ v }: { v: Video }) {
   );
 }
 
-type Run = { paras: string[] } | { vids: Video[] } | Figure | Aside;
+type Run = { paras: string[] } | { vids: Video[] } | Figure | Aside | Demo | Heading;
 
 /**
  * A project's story. Runs of paragraphs share one `.copy` measure so the
@@ -108,7 +109,7 @@ export function Story({ blocks }: { blocks: Block[] }) {
   const groups: Run[] = [];
   for (const b of blocks) {
     const last = groups[groups.length - 1];
-    if (isFigure(b) || isAside(b)) groups.push(b);
+    if (isFigure(b) || isAside(b) || isDemo(b) || isHeading(b)) groups.push(b);
     else if (isVideo(b)) {
       if (last && "vids" in last) last.vids.push(b);
       else groups.push({ vids: [b] });
@@ -132,6 +133,10 @@ export function Story({ blocks }: { blocks: Block[] }) {
               {g.label && <span className="mono">{g.label}</span>}
               <p>{g.aside}</p>
             </aside>
+          ) : "demo" in g ? (
+            <DemoBlock key={i} d={g} />
+          ) : "heading" in g ? (
+            <h3 className="story-h" key={i}>{g.heading}</h3>
           ) : "vids" in g ? (
             <div className={g.vids.length > 1 ? "vid-row" : undefined} key={i}>
               {g.vids.map((v) => (

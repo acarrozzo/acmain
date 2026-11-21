@@ -1,6 +1,11 @@
 import type { Project } from "../types";
 
 import { quickframeAi } from "./quickframe-ai";
+import { qfMobile } from "./qf-mobile";
+import { qfDesignSystem } from "./qf-design-system";
+import { enhancePrompt } from "./enhance-prompt";
+import { shippedInCode } from "./shipped-in-code";
+import { howIWork } from "./how-i-work";
 import { quickframeMarketplace } from "./quickframe-marketplace";
 import { newsdayCom } from "./newsday-com";
 import { newsdayInteractives } from "./newsday-interactives";
@@ -31,6 +36,11 @@ import { misc } from "./misc";
 export const projects: Project[] = [
   // Design
   quickframeAi,
+  qfMobile,
+  qfDesignSystem,
+  enhancePrompt,
+  shippedInCode,
+  howIWork,
   quickframeMarketplace,
   newsdayCom,
   newsdayInteractives,

@@ -1,0 +1,16 @@
+/* Timeline zoom: a canvas timeline, a zoom slider with its dead third marked, and the clip width as the readout. */
+.tz { --tz-warn: #8a5a12; }
+.dark .tz { --tz-warn: #d8a84e; }
+.tz-cv { display: block; width: 100%; height: 124px; border-radius: 6px; background: var(--surface-2); }
+.tz-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.tz-zoom label { font: 400 12px/1 var(--font-mono); color: var(--ink); }
+.tz-zoom input { width: 100%; margin: 0; accent-color: var(--accent); }
+.tz-zone { grid-column: 2; display: flex; height: 16px; font: 400 10.5px/16px var(--font-mono); }
+.tz-ok { flex: 2; border-top: 2px solid var(--accent); }
+.tz-dead { flex: 1; border-top: 2px dashed var(--tz-warn); color: var(--tz-warn); text-align: right; }
+.tz-zone-ok .tz-dead { display: none; }
+.tz-out { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; }
+.tz-big { font-family: var(--font-display); font-size: 34px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tz-big small { margin-left: 4px; font: 400 13px var(--font-mono); color: var(--muted); }
+.tz-out p { flex: 1 1 16rem; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.tz-warn { color: var(--tz-warn); }

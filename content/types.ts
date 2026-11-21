@@ -66,12 +66,33 @@ export type Video = { video: string; caption?: string; poster?: string; /** 1:1 
 /** A quietly highlighted paragraph that stands apart from the story, e.g. a later update. */
 export type Aside = { aside: string; /** Small label above it, e.g. "Update, 2026". */ label?: string };
 
-/** One piece of a project's story: a paragraph, a figure, a video or an aside between paragraphs. */
-export type Block = string | Figure | Video | Aside;
+/** The working pieces in `components/demos`, by id. */
+export type DemoId =
+  | "timeline-zoom"
+  | "card-hovers"
+  | "enhance-prompt"
+  | "rulebook-phone"
+  | "parity-check"
+  | "module-homepage"
+  | "marketplace-run"
+  | "two-feeds"
+  | "workshop"
+  | "lg-rooms";
+
+/** A working piece of the work, on the same stage as a figure. When a story opens on one, it leads the page. */
+export type Demo = { demo: DemoId; caption?: string };
+
+/** A small heading inside a long story, e.g. "The problem". */
+export type Heading = { heading: string };
+
+/** One piece of a project's story: a paragraph, a figure, a video, an aside, a working demo or a heading. */
+export type Block = string | Figure | Video | Aside | Demo | Heading;
 
 export const isFigure = (b: Block): b is Figure => typeof b !== "string" && "image" in b;
 export const isVideo = (b: Block): b is Video => typeof b !== "string" && "video" in b;
 export const isAside = (b: Block): b is Aside => typeof b !== "string" && "aside" in b;
+export const isDemo = (b: Block): b is Demo => typeof b !== "string" && "demo" in b;
+export const isHeading = (b: Block): b is Heading => typeof b !== "string" && "heading" in b;
 
 export type Project = {
   slug: string;

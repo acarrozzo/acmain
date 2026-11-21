@@ -39,6 +39,22 @@ Add `{ date, title, note?, href?, version? }` to the project's `entries`. Dates 
 `YYYY-MM-DD`, `YYYY-MM` or `YYYY`. The home page, the workshop tabs and `/log`
 update themselves.
 
+### Add a working piece (an interactive demo in a story)
+
+A case study can open with something the reader uses instead of a screenshot.
+
+1. Build it as a client component in `components/demos/<Name>.tsx`, wrapped in
+   `Panel` from `components/demos/kit.tsx` (with `Seg`, `useReducedMotion` and
+   `useThemeVersion` if it needs them). Styles go in its own CSS file beside it,
+   imported by the component, with one class prefix. Use the site's tokens only,
+   so it follows the theme and the chosen accent, and make it work at 340px.
+2. Add its id to `DemoId` in `content/types.ts` and to the map in
+   `components/demos/index.tsx`.
+3. Put `{ demo: "<id>", caption: "..." }` in a project's `body`. As the first
+   block it leads the page; anywhere else it sits in the story like a figure.
+
+Long stories can break up with `{ heading: "The problem" }`.
+
 ### Status vocabulary
 
 `idea · paper · prototype · playable · live · resting · archived`

@@ -6,7 +6,8 @@ import { EntryList } from "@/components/Entries";
 import { Preview } from "@/components/home/Preview";
 import { CompactRows } from "@/components/home/Sections";
 import { Fig, Gallery, Story, Vid } from "@/components/Story";
-import { isFigure, isVideo, type Video } from "@/content/types";
+import { isDemo, isFigure, isVideo, type Video } from "@/content/types";
+import { DemoBlock } from "@/components/demos";
 import {
   entriesOf,
   getProject,
@@ -60,12 +61,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
    * the page; when it opens on clips, they lead as a row.
    */
   const body = p.body ?? [];
-  const inline = body.some((b) => isFigure(b) || isVideo(b));
+  const inline = body.some((b) => isFigure(b) || isVideo(b) || isDemo(b));
   const first = body[0];
   const lead = inline && first && isFigure(first) ? first : null;
+  const leadDemo = inline && first && isDemo(first) ? first : null;
   const leadVids: Video[] = [];
-  if (inline && !lead) for (const b of body) { if (isVideo(b)) leadVids.push(b); else break; }
-  const blocks = lead ? body.slice(1) : body.slice(leadVids.length);
+  if (inline && !lead && !leadDemo) for (const b of body) { if (isVideo(b)) leadVids.push(b); else break; }
+  const blocks = lead || leadDemo ? body.slice(1) : body.slice(leadVids.length);
   const figures = body.filter(isFigure);
 
   const facts: { k: string; v: React.ReactNode }[] = [
@@ -96,6 +98,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <div className="h-plate">
             {lead ? (
               <Fig f={lead} lead />
+            ) : leadDemo ? (
+              <DemoBlock d={leadDemo} lead />
             ) : leadVids.length > 0 ? (
               <div className={leadVids.length > 1 ? "vid-row" : undefined}>
                 {leadVids.map((v) => <Vid key={v.video} v={v} />)}

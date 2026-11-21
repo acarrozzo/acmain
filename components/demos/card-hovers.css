@@ -1,0 +1,57 @@
+/* Card hovers: six stand-in cards. Hover rules only set variables; each animated property is declared once on its element, so reduced motion can drop movement and transitions in one place. */
+.ch { --ch-dur: 240ms; --ch-ease: cubic-bezier(0.22, 1, 0.36, 1); --ch-shade: rgba(18, 22, 27, 0.3); --ch-g1: var(--surface-3); --ch-g2: color-mix(in oklab, var(--surface-3) 74%, var(--ink)); container-type: inline-size; }
+.dark .ch { --ch-shade: rgba(0, 0, 0, 0.7); }
+
+.ch .demo-btn { font-family: var(--font-mono); }
+.ch-tog[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ch-box { width: 10px; height: 10px; border-radius: 3px; border: 1px solid currentColor; }
+.ch-tog[aria-pressed="true"] .ch-box { background: var(--accent); border-color: var(--accent); }
+
+.ch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 0; }
+@container (min-width: 440px) { .ch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+
+.ch-card {
+  --ch-y: 0px; --ch-s: 1; --ch-sh: 0 0 0 0 transparent; --ch-bd: var(--line); --ch-br: 1; --ch-ul: none; --ch-on: 0; --ch-py: 6px;
+  appearance: none; position: relative; display: grid; align-content: start; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--ch-bd); border-radius: 8px; background: var(--surface-2); box-shadow: var(--ch-sh);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transform: translateY(var(--ch-y)) scale(var(--ch-s));
+  transition: var(--ch-tr, none);
+}
+.ch-card::after { content: ""; position: absolute; inset: auto 0 0 0; height: 60%; pointer-events: none; background: linear-gradient(90deg, transparent, var(--accent), transparent) bottom / 100% 1px no-repeat, radial-gradient(75% 85% at 50% 100%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 72%); opacity: var(--ch-on); transition: var(--ch-ctr, none); }
+
+.ch-thumb { position: relative; z-index: 1; display: grid; place-items: center; aspect-ratio: 16 / 10; background: linear-gradient(150deg, var(--ch-g1), var(--ch-g2)); filter: brightness(var(--ch-br)); transition: var(--ch-ttr, none); }
+.ch-thumb[data-k="explore"] { background: radial-gradient(55% 75% at 70% 60%, var(--ch-g2), transparent 70%), linear-gradient(200deg, var(--ch-g1), color-mix(in oklab, var(--ch-g1) 60%, var(--ch-g2))); }
+.ch-thumb[data-k="recent"] { background: linear-gradient(120deg, var(--ch-g2), var(--ch-g1) 70%); }
+.ch-thumb[data-k="workspace"] { background: radial-gradient(40% 60% at 30% 40%, var(--ch-g1), transparent 70%), linear-gradient(180deg, color-mix(in oklab, var(--ch-g1) 50%, var(--ch-g2)), var(--ch-g2)); }
+.ch-thumb[data-k="shared"] { background: linear-gradient(60deg, var(--ch-g1), var(--ch-g2) 55%, var(--ch-g1)); }
+.ch-thumb[data-k="brand"] { background: radial-gradient(circle at 24% 34%, var(--ch-g2) 0 11%, transparent 12%), linear-gradient(135deg, var(--ch-g1), color-mix(in oklab, var(--ch-g1) 55%, var(--ch-g2))); }
+.ch-thumb[data-k="asset"] { background: linear-gradient(15deg, var(--ch-g2), var(--ch-g1) 80%); }
+
+.ch-meta { position: relative; z-index: 1; display: grid; gap: 2px; padding: 8px 10px 10px; }
+.ch-where { font: 400 10px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ch-title { font-size: 14px; line-height: 1.3; color: var(--ink); text-decoration-line: var(--ch-ul); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ch-pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--ink); font: 400 11px/1.3 var(--font-mono); white-space: nowrap; opacity: var(--ch-on); transform: translateY(var(--ch-py)); transition: var(--ch-ctr, none); }
+
+.ch-b .ch-pill, .ch-b .ch-card::after { display: none; }
+.ch-b .ch-card[data-old="brighten"] { --ch-ttr: filter .3s ease; }
+.ch-b .ch-card[data-old="zoom"] { --ch-tr: transform .15s linear; }
+.ch-b .ch-card[data-old="shadow"] { --ch-tr: box-shadow .08s ease-in; }
+.ch-b .ch-card[data-old="brighten"]:is(:hover, :focus-visible), .ch-b.ch-force .ch-card[data-old="brighten"] { --ch-br: 1.3; }
+.ch-b .ch-card[data-old="zoom"]:is(:hover, :focus-visible), .ch-b.ch-force .ch-card[data-old="zoom"] { --ch-s: 1.1; z-index: 2; }
+.ch-b .ch-card[data-old="border"]:is(:hover, :focus-visible), .ch-b.ch-force .ch-card[data-old="border"] { --ch-bd: var(--ink-soft); --ch-sh: inset 0 0 0 1px var(--ink-soft); }
+.ch-b .ch-card[data-old="underline"]:is(:hover, :focus-visible), .ch-b.ch-force .ch-card[data-old="underline"] { --ch-ul: underline; }
+.ch-b .ch-card[data-old="shadow"]:is(:hover, :focus-visible), .ch-b.ch-force .ch-card[data-old="shadow"] { --ch-sh: 4px 4px 0 0 var(--ink); z-index: 1; }
+
+.ch-a .ch-card {
+  --ch-tr: transform var(--ch-dur) var(--ch-ease), box-shadow var(--ch-dur) var(--ch-ease), border-color var(--ch-dur) var(--ch-ease);
+  --ch-ctr: opacity var(--ch-dur) var(--ch-ease), transform var(--ch-dur) var(--ch-ease);
+}
+.ch-a .ch-card:is(:hover, :focus-visible), .ch-a.ch-force .ch-card { --ch-y: -2px; --ch-s: 1.02; --ch-sh: 0 18px 28px -14px var(--ch-shade); --ch-bd: var(--line-strong); --ch-on: 1; --ch-py: 0px; z-index: 1; }
+
+.ch-a .ch-card:active { --ch-s: 0.995; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-card, .ch-card::after, .ch-thumb, .ch-pill { transition: none; }
+  .ch-card, .ch-pill { transform: none; }
+}
