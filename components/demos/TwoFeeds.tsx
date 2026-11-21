@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
-import { Panel, Seg, useReducedMotion, useThemeVersion } from "./kit";
+import { Panel, useReducedMotion, useThemeVersion } from "./kit";
 import "./two-feeds.css";
 
 /**
  * The Fighter & The Father as a working model: two feeds of one story on one
- * clock. The frames are stand-ins drawn here, not the film, and each frame is a
- * function of its clock, so a paused feed holds still. "Two videos" is a
- * comparison made for this page: two ordinary players, each with its own clock.
+ * clock. Swap at any moment and the time holds. The frames are stand-ins drawn
+ * here, not the film, and each frame is a function of its clock, so a paused
+ * feed holds still. The Fighter is lit red and The Father blue, the two halves
+ * of the original's opening screen, so a swap is unmistakable.
  */
 
 type Feed = 0 | 1;
-type Mode = "sync" | "solo";
 type Frames = [number, number];
 type RGB = [number, number, number];
 type Palette = { screen: RGB; on: RGB; a: RGB; b: RGB; dim: RGB; grain: HTMLCanvasElement };
@@ -42,14 +42,6 @@ const rnd = (n: number) => {
   return x - Math.floor(x);
 };
 const rgba = ([r, g, b]: RGB, a: number) => `rgba(${r},${g},${b},${a})`;
-
-/** Moves the active feed to frame f. On one clock the other feed moves with it. */
-function place(cur: Frames, active: Feed, mode: Mode, f: number): Frames {
-  if (mode === "sync") {
-    return [f, f];
-  }
-  return active === 0 ? [f, cur[1]] : [cur[0], f];
-}
 
 function grainTile([r, g, b]: RGB): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -200,6 +192,8 @@ function drawFeed(cv: HTMLCanvasElement, feed: Feed, frame: number, p: Palette, 
 
   g.fillStyle = rgba(p.screen, 1);
   g.fillRect(0, 0, w, h);
+  g.fillStyle = rgba(feed === 0 ? p.a : p.b, 0.2);
+  g.fillRect(0, 0, w, h);
   if (feed === 0) {
     fighter(g, w, h, ph, seed, p);
   } else {
@@ -266,13 +260,12 @@ function SwapIcon() {
 export function TwoFeeds() {
   const [frames, setFrames] = useState<Frames>([START, START]);
   const [active, setActive] = useState<Feed>(0);
-  const [mode, setMode] = useState<Mode>("sync");
   const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pal, setPal] = useState<Palette | null>(null);
   const [size, setSize] = useState(0);
   const [swaps, setSwaps] = useState(0);
-  const [msg, setMsg] = useState("Swap feeds at any moment, playing or paused.");
+  const [msg, setMsg] = useState("One clock runs both feeds. Swap at any moment and the time holds.");
   const reduce = useReducedMotion();
   const theme = useThemeVersion();
   const keysId = "tf-keys";
@@ -331,7 +324,7 @@ export function TwoFeeds() {
         acc -= n / FPS;
         const cur = framesRef.current;
         const f = Math.min(END, cur[active] + n);
-        commit(place(cur, active, mode, f));
+        commit([f, f]);
         if (f >= END) {
           setPlaying(false);
           return;
@@ -341,7 +334,7 @@ export function TwoFeeds() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, visible, active, mode, commit]);
+  }, [playing, visible, active, commit]);
 
   useEffect(() => {
     if (!pal) {
@@ -353,19 +346,19 @@ export function TwoFeeds() {
       drawFeed(mainCv.current, active, frames[active], pal, reduce, moving);
     }
     if (pipCv.current) {
-      drawFeed(pipCv.current, o, frames[o], pal, reduce, moving && mode === "sync");
+      drawFeed(pipCv.current, o, frames[o], pal, reduce, moving);
     }
-  }, [frames, active, mode, playing, pal, reduce, size]);
+  }, [frames, active, playing, pal, reduce, size]);
 
   const o = otherOf(active);
   const fa = frames[active];
   const fo = frames[o];
   const chapter = chapterOf(fa);
-  const gap = Math.abs(fa - fo);
   const sec = Math.floor(fa / FPS);
 
   const seek = (f: number) => {
-    commit(place(framesRef.current, active, mode, Math.min(END, Math.max(0, Math.round(f)))));
+    const to = Math.min(END, Math.max(0, Math.round(f)));
+    commit([to, to]);
   };
 
   const togglePlay = () => {
@@ -383,26 +376,7 @@ export function TwoFeeds() {
     const cur = framesRef.current;
     setActive(o);
     setSwaps((n) => n + 1);
-    setMsg(
-      mode === "sync"
-        ? `Now on ${NAMES[o]} at ${clock(cur[o])}. Same moment.`
-        : `Now on ${NAMES[o]} at ${clock(cur[o])}. ${NAMES[active]} stopped at ${clock(cur[active])}.`
-    );
-  };
-
-  const changeMode = (m: Mode) => {
-    if (m === mode) {
-      return;
-    }
-    const f = framesRef.current[active];
-    if (m === "solo") {
-      commit(active === 0 ? [f, 0] : [0, f]);
-      setMsg(`Two players now, each with its own clock. ${NAMES[o]} waits at 0:00.`);
-    } else {
-      commit([f, f]);
-      setMsg(`One clock again. Both feeds at ${clock(f)}.`);
-    }
-    setMode(m);
+    setMsg(`Now on ${NAMES[o]} at ${clock(cur[o])}. Same moment.`);
   };
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -435,20 +409,7 @@ export function TwoFeeds() {
   return (
     <Panel className={playing ? "tf tf-live" : "tf"} hint="Stand-in footage, not the film">
       <div className="tf-body" ref={root} onKeyDown={onKey}>
-        <div className="demo-bar">
-          <Seg
-            label="Clock"
-            value={mode}
-            onChange={changeMode}
-            options={[
-              { value: "sync", label: "One clock" },
-              { value: "solo", label: "Two videos" },
-            ]}
-          />
-          <span className={gap === 0 ? "tf-gap" : "tf-gap tf-gap-off"}>{gap === 0 ? "Feeds in step" : `Feeds ${clock(gap)} apart`}</span>
-        </div>
-
-        <div className="tf-screen" role="group" aria-label={`Player showing ${NAMES[active]}`} aria-describedby={keysId} tabIndex={0} onClick={togglePlay}>
+        <div className="tf-screen" data-feed={active} role="group" aria-label={`Player showing ${NAMES[active]}`} aria-describedby={keysId} tabIndex={0} onClick={togglePlay}>
           <canvas ref={mainCv} className="tf-main" role="img" aria-label={`Stand-in frame for ${NAMES[active]}: ${LOOKS[active]}. Chapter: ${CHAPTERS[chapter]}.`} />
           {swaps > 0 && <span key={swaps} className="tf-flash" aria-hidden="true" />}
           <span className="tf-name">
@@ -482,10 +443,7 @@ export function TwoFeeds() {
             <canvas ref={pipCv} aria-hidden="true" />
             <span className="tf-pip-l" aria-hidden="true">
               <b>{NAMES[o]}</b>
-              <span>
-                {clock(fo)}
-                {mode === "solo" && " paused"}
-              </span>
+              <span>{clock(fo)}</span>
             </span>
           </button>
         </div>
@@ -501,11 +459,10 @@ export function TwoFeeds() {
               value={sec}
               onChange={(e) => seek(Number(e.target.value) * FPS)}
               onKeyDown={onRangeKey}
-              aria-label={mode === "sync" ? "Shared clock" : `${NAMES[active]} clock`}
+              aria-label="Shared clock"
               aria-valuetext={`${clock(fa)} of ${clock(END)}, ${CHAPTERS[chapter]}`}
               style={{ "--f": fa / END } as CSSProperties}
             />
-            {mode === "solo" && <span className="tf-ghost" style={{ "--g": fo / END } as CSSProperties} aria-hidden="true" />}
           </div>
           <span className="tf-time">
             {clock(fa)} / {clock(END)}
@@ -527,11 +484,6 @@ export function TwoFeeds() {
 
         <p className="tf-msg" aria-live="polite" aria-atomic="true">
           {msg}
-        </p>
-        <p className="demo-note">
-          {mode === "sync"
-            ? "One clock runs both feeds. Swap at any moment and the time holds."
-            : "A comparison made for this page: two ordinary players, each with its own clock. Swap and you land wherever the other one was left."}
         </p>
         <span id={keysId} className="tf-sr">
           Space plays or pauses. S swaps feeds.

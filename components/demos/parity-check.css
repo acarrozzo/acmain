@@ -28,9 +28,11 @@
 
 .pc-chip { --pc-c: var(--ink-soft); display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--pc-c) 45%, transparent); background: color-mix(in oklab, var(--pc-c) 12%, transparent); color: var(--pc-c); font: 400 10.5px/1.6 var(--font-mono); white-space: nowrap; animation: pc-in .24s ease both; }
 .pc-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.pc-s-drift, .pc-s-behind { --pc-c: var(--pc-drift); }
+.pc-s-drift { --pc-c: var(--pc-drift); }
 .pc-s-broken { --pc-c: var(--pc-bad); }
 .pc-s-ok { --pc-c: var(--pc-ok); }
+/* All good carries a check in place of the dot. */
+.pc-s-ok::before { content: "\2713"; width: auto; height: auto; border-radius: 0; background: none; font-size: 11px; line-height: 1; }
 .pc-s-missing { border-style: dashed; background: none; }
 .pc-s-missing::before { background: none; border: 1px dashed currentColor; width: 4px; height: 4px; }
 .pc-own { font: 400 10.5px/1.6 var(--font-mono); color: var(--ink-soft); }
@@ -52,14 +54,8 @@
 .pc-n-drift { color: var(--pc-drift); }
 .pc-n-broken { color: var(--pc-bad); }
 .pc-n-missing { color: var(--ink); }
+.pc-n-ok { color: var(--pc-ok); }
 
-.pc-nov { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-.pc-nov-hd { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font: 400 11px/1.4 var(--font-mono); color: var(--muted); }
-.pc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.pc-tile { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
-.pc-big { font-family: var(--font-display); font-size: 34px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.pc-tile.is-behind .pc-big { color: var(--pc-drift); }
-.pc-tile p { margin-top: 6px; font: 400 11px/1.4 var(--font-mono); color: var(--muted); }
 
 @container (min-width: 380px) {
   .pc-panel dl > div { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
@@ -67,7 +63,7 @@
 }
 
 @container (min-width: 480px) {
-  .pc-head, .pc-row { grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)) 74px; gap: 0 12px; padding: 9px 12px; }
+  .pc-head, .pc-row { grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)) 88px; gap: 0 12px; padding: 9px 12px; }
   .pc-head { display: grid; align-items: end; border-bottom: 1px solid var(--line); background: var(--surface-2); font: 400 10px/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .pc-name, .pc-st, .pc-c { grid-column: auto; grid-row: auto; }
   .pc-c { display: block; }

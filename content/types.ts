@@ -76,7 +76,9 @@ export type DemoId =
   | "module-homepage"
   | "marketplace-run"
   | "two-feeds"
-  | "workshop"
+  | "board-rules"
+  | "note-cleanup"
+  | "morning-board"
   | "lg-rooms";
 
 /** A working piece of the work, on the same stage as a figure. When a story opens on one, it leads the page. */

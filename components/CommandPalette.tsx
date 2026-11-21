@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { PaletteItem } from "@/lib/nav";
 
 /**
  * Jump anywhere by typing. Opens from the search pill or ⌘K / Ctrl+K.
- * Arrow keys move, Enter goes, Escape closes.
+ * Arrow keys move, Enter goes, Escape closes. The dialog is rendered on the
+ * body: the header sits in its own layer under the page's content, so a dialog
+ * left inside it opens behind figures and working pieces.
  */
 export function CommandPalette({ items }: { items: PaletteItem[] }) {
   const [open, setOpen] = useState(false);
@@ -67,7 +70,7 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Search the site" title="Jump to a page or project">⌘K</button>
-      {open && (
+      {open && createPortal(
         <div className="pal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="pal" role="dialog" aria-modal="true" aria-label="Jump to a page or project">
             <input
@@ -99,7 +102,8 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
               </ul>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

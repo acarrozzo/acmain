@@ -11,28 +11,13 @@ import "./enhance-prompt.css";
  */
 
 type Design = "auto" | "enhance" | "nudge";
-type PromptId = "dog" | "coffee" | "sneaker";
-type Example = { label: string; short: string; long: string };
+type Example = { short: string; long: string };
 type Outcome = "dropped" | "shipped" | "designed";
 
-const EXAMPLES: Record<PromptId, Example> = {
-  dog: {
-    label: "Dog food",
-    short: "dog food ad, upbeat",
-    long: "A scruffy terrier races across a sunlit kitchen to a full bowl, filmed low at the dog's eye level. Quick, bouncy cuts catch the tail wags and the first crunchy bite over a bright ukulele track. End on the dog asleep in a patch of sun, the open bag beside it.",
-  },
-  coffee: {
-    label: "Coffee",
-    short: "cozy coffee shop ad",
-    long: "Morning light falls through a rain-streaked window onto a corner table as a barista pours a slow leaf of milk into a ceramic cup. The camera drifts in past rising steam and a half-read paperback, with soft rain and an acoustic guitar underneath. End on a regular wrapping both hands around the cup and smiling out at the street.",
-  },
-  sneaker: {
-    label: "Sneakers",
-    short: "sneaker ad, fast",
-    long: "A runner laces up at dawn on an empty city bridge, then breaks into a sprint as the sun clears the skyline. Tracking shots hold at shoe level and cut on every footstrike to a driving drum beat. End on one slow-motion stride through a puddle, the shoe crisp against the spray.",
-  },
+const EXAMPLE: Example = {
+  short: "dog food ad, upbeat",
+  long: "A scruffy terrier races across a sunlit kitchen to a full bowl, filmed low at the dog's eye level. Quick, bouncy cuts catch the tail wags and the first crunchy bite over a bright ukulele track. End on the dog asleep in a patch of sun, the open bag beside it.",
 };
-const PROMPT_ORDER: PromptId[] = ["dog", "coffee", "sneaker"];
 
 const DESIGNS: { value: Design; label: string; what: string; outcome: Outcome; result: string }[] = [
   {
@@ -74,7 +59,6 @@ export function EnhancePrompt() {
   const reduce = useReducedMotion();
   const sentId = "ep-sent";
   const [design, setDesign] = useState<Design>("enhance");
-  const [promptId, setPromptId] = useState<PromptId>("dog");
   const [autoOn, setAutoOn] = useState(true);
   const [busy, setBusy] = useState(false);
   const [enhanced, setEnhanced] = useState(false);
@@ -91,7 +75,7 @@ export function EnhancePrompt() {
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const ex = EXAMPLES[promptId];
+  const ex = EXAMPLE;
   const text = enhanced ? ex.long : ex.short;
   const what = DESIGNS.find((d) => d.value === design)?.what;
 
@@ -132,11 +116,6 @@ export function EnhancePrompt() {
   const chooseDesign = (d: Design) => {
     reset();
     setDesign(d);
-  };
-
-  const choosePrompt = (id: PromptId) => {
-    reset();
-    setPromptId(id);
   };
 
   const toggleAuto = () => {
@@ -218,7 +197,6 @@ export function EnhancePrompt() {
       <div className="ep-box">
         <div className="ep-box-hd">
           <span className="ep-tool">Text to Video</span>
-          <Seg label="Example prompt" value={promptId} onChange={choosePrompt} options={PROMPT_ORDER.map((id) => ({ value: id, label: EXAMPLES[id].label }))} />
         </div>
         <p key={flash} className={textClass}>
           {text}
@@ -304,13 +282,11 @@ export function EnhancePrompt() {
       </div>
 
       <div className="ep-ship">
-        <p className="ep-ship-q">Which would you ship?</p>
-        <div className="ep-picks" role="group" aria-label="Which would you ship?">
-          {DESIGNS.map((d) => (
-            <button key={d.value} type="button" className="demo-btn" aria-pressed={pick === d.value} onClick={() => setPick(d.value)}>
-              {d.label}
-            </button>
-          ))}
+        <div className="ep-picks">
+          <p className="ep-ship-q">Which would you ship?</p>
+          <button type="button" className="demo-btn" aria-pressed={pick === design} onClick={() => setPick(design)}>
+            {pick === design ? "Your pick" : "Ship this one"}
+          </button>
         </div>
         <div aria-live="polite">
           {pick && (

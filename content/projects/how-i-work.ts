@@ -17,8 +17,8 @@ export const howIWork: Project = {
   ],
   body: [
     {
-      demo: "workshop",
-      caption: "Three pieces of the workflow: a rule and what it produces, the cleanup pass, and the morning board. Sample content throughout.",
+      demo: "board-rules",
+      caption: "Switch a rule off to see the board without it. Real rules, lightly paraphrased.",
     },
     "I found this way of working slowly, chipping away at what the tools could do. Now a large ticket starts the same way every time.",
     { heading: "The routine" },
@@ -26,8 +26,10 @@ export const howIWork: Project = {
     "Short rule files keep the output consistent. They say how a board is laid out, where notes go, which components to use, and what never to do.",
     { heading: "The catch" },
     "It saves a lot of time at the start of a project, especially in setup. That time has to go back into curating the output. First passes are messy: redundant notes, extra labels, long explanations. I keep writing rules to get closer to what I'd make by hand, and I keep one rule for myself: nothing reaches a coworker until I've reviewed, edited and pruned it.",
+    { demo: "note-cleanup", caption: "Step through an agent's first pass as it gets pruned to what a coworker sees. An invented example." },
     { heading: "Tools of my own" },
     "Feedback lives everywhere: tickets, documents, Slack, Figma. So I built a morning scan that reads all of them and gives me one page of what needs my response, what's moving and what's just FYI, with a way to send notes straight back to Claude. A crit pass reviews Figma frames and leaves its notes on them. A weekly UX pulse reads Datadog and Mixpanel to catch problems before users report them. And small front-end fixes I ship myself, so they don't wait in a queue.",
+    { demo: "morning-board", caption: "The morning board, with sample data. A note you leave is saved for the next scan; nothing is sent." },
     "None of it holds up if the design system underneath is wrong, which is why I rebuilt that first. Another team at MNTN has since asked to adopt the workflow.",
     { heading: "Where I land" },
     "I want as little as possible between code and design. A tool that sits in the middle has to offer something I can't get from agents connected to the real sources.",

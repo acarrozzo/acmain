@@ -19,7 +19,7 @@ export const enhancePrompt: Project = {
   body: [
     {
       demo: "enhance-prompt",
-      caption: "The same short prompt and the three designs the team weighed. Pick the one you'd ship, then see what happened. The rewrites are written ahead of time.",
+      caption: "One short prompt and the three designs the team weighed. Try each, pick the one you'd ship, then see what happened. The rewrite is written ahead of time.",
     },
     "QuickFrame AI turns a prompt into a video ad. Short, vague prompts make weak videos, and a weak video costs credits to redo. The question was how far the product should step in to help.",
     { heading: "Three ways to help" },

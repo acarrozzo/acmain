@@ -21,7 +21,7 @@ export const qfMobile: Project = {
     {
       demo: "rulebook-phone",
       caption:
-        "Tap through it. Show rules labels each behavior with the rule behind it, and Proof of concept puts back the inconsistencies the rules fixed. A simplified recreation, not the production app.",
+        "Close the sheet any way you like, then switch to Before. A simplified recreation, not the production app.",
     },
     "QuickFrame AI makes video ads in minutes. The editor gets most of the attention, but the app around it, where people browse, generate and manage assets, has to work on a phone as well as it does on a laptop.",
     { heading: "The problem" },

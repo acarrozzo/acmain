@@ -15,7 +15,9 @@ const DEMOS: Record<DemoId, ComponentType> = {
   "module-homepage": dynamic(() => import("./ModuleHomepage").then((m) => m.ModuleHomepage)),
   "marketplace-run": dynamic(() => import("./MarketplaceRun").then((m) => m.MarketplaceRun)),
   "two-feeds": dynamic(() => import("./TwoFeeds").then((m) => m.TwoFeeds)),
-  workshop: dynamic(() => import("./Workshop").then((m) => m.Workshop)),
+  "board-rules": dynamic(() => import("./Workshop").then((m) => m.BoardRules)),
+  "note-cleanup": dynamic(() => import("./Workshop").then((m) => m.NoteCleanup)),
+  "morning-board": dynamic(() => import("./Workshop").then((m) => m.MorningBoard)),
   "lg-rooms": dynamic(() => import("./LgRooms").then((m) => m.LgRooms)),
 };
 

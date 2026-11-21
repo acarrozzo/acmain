@@ -20,7 +20,7 @@ export const qfDesignSystem: Project = {
   body: [
     {
       demo: "parity-check",
-      caption: "Run the check. These are real findings from the audit, laid out the way the file's parity panels report them.",
+      caption: "Run the check. October is the audit's real findings, laid out the way the file's parity panels report them. November is the same scan a month later.",
     },
     { heading: "The problem" },
     "Designers and agents were both working from a file that no longer matched production. An agent reading the wrong source produces wrong screens quickly. I wanted Figma and the code locked together, so anything built from either one would come out accurate.",

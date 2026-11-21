@@ -6,13 +6,14 @@ import { Panel, Seg, useReducedMotion } from "./kit";
 import "./rulebook-phone.css";
 
 /**
- * QuickFrame AI on a phone, after Mobile Nav v2, as a simplified model. Details
- * and Create open as sheets. Back closes an open sheet in one press, however far
- * you browsed inside it, and a sheet opened from a shared link closes onto
- * Explore. Explore's gallery tabs add a Back step; filters and search update the
- * link in place and add none. Proof of concept puts back the documented
- * inconsistency: one sheet closed only with a drag, the next only with Back.
- * The 50 px drag threshold matches the shipped bottom sheet.
+ * QuickFrame AI on a phone, after Mobile Nav v2, as a simplified model. It opens
+ * with a sheet up and the three rules labeled, so the point is visible before
+ * anyone taps. Details and Create open as sheets. Back closes an open sheet in
+ * one press, however far you browsed inside it. Explore's gallery tabs add a
+ * Back step; filters and search update the link in place and add none. Before
+ * puts back the proof of concept's inconsistency: one sheet closed only with a
+ * drag, the next only with Back. The 50 px drag threshold matches the shipped
+ * bottom sheet.
  */
 
 type Mode = "rules" | "poc";
@@ -21,7 +22,7 @@ type ChipId = "all" | "tv" | "social" | "projects" | "brands" | "image" | "video
 type Shape = "square" | "wide" | "tall" | "audio";
 type Via = "drag" | "handle" | "x" | "back" | "escape" | "outside";
 type Loc = { page: PageId; chip: ChipId; q: string; edited: boolean };
-type Detail = { kind: "detail"; id: number; chip: ChipId; index: number; moves: number; addr: string | null; shared: boolean };
+type Detail = { kind: "detail"; id: number; chip: ChipId; index: number; moves: number; addr: string | null };
 type Create = { kind: "create"; id: number; chip: ChipId };
 type More = { kind: "more"; id: number };
 type Sheet = Detail | Create | More;
@@ -168,7 +169,6 @@ const ICONS = {
   plus: "M12 5v14M5 12h14",
   close: "M6 6l12 12M18 6L6 18",
   back: "M15 5l-7 7l7 7",
-  link: "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
 } as const;
 
 const BARS = [5, 11, 8, 15, 6, 12, 9, 14, 5, 10, 7, 13, 6, 9];
@@ -176,6 +176,12 @@ const BARS = [5, 11, 8, 15, 6, 12, 9, 14, 5, 10, 7, 13, 6, 9];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const isGallery = (chip: ChipId) => CHIPS.explore.includes(chip);
 const pocWay = (s: Sheet): "drag" | "back" => (s.kind === "detail" ? "back" : "drag");
+/** The sheet both versions open on, so each shows its point before anyone taps. */
+const FIRST: Omit<Detail, "id"> = { kind: "detail", chip: "all", index: 0, moves: 0, addr: null };
+const OPENING: Record<Mode, string> = {
+  rules: "Neon drift is open. Drag it down, tap X or press Back.",
+  poc: "Before. This sheet only closes with Back. Create only closes with a drag.",
+};
 const onlyWay = (s: Sheet) => (pocWay(s) === "drag" ? "This sheet only closes with a drag." : "This sheet only closes with Back.");
 const LEAD: Record<Via, string> = { drag: "A drag", handle: "The handle", x: "X", back: "Back", escape: "Escape", outside: "A tap outside" };
 
@@ -210,9 +216,6 @@ function sheetTitle(s: Sheet): string {
 
 function closedMsg(s: Sheet, via: Via): string {
   const lead = LEAD[via];
-  if (s.kind === "detail" && s.shared) {
-    return `${lead} closed the sheet and landed on Explore.`;
-  }
   if (s.kind === "detail" && s.moves > 0 && (via === "back" || via === "escape")) {
     return `${lead} closed the sheet in one press, not one per item.`;
   }
@@ -395,15 +398,16 @@ function SheetPanel({ sheet, mode, tag, panelRef, leaving, onClose, onStep, onSa
 export function RulebookPhone() {
   const reduce = useReducedMotion();
   const [mode, setMode] = useState<Mode>("rules");
-  const [show, setShow] = useState(false);
   const [stack, setStack] = useState<Loc[]>([HOME]);
   const [kept, setKept] = useState<Record<PageId, ChipId>>(START);
-  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>({ ...FIRST, id: 1 });
   const [leaving, setLeaving] = useState<{ sheet: Sheet; from: number } | null>(null);
   const [searching, setSearching] = useState(false);
-  const [log, setLog] = useState("Explore, All. Tap a card to open it.");
+  const [log, setLog] = useState(OPENING.rules);
   const [flash, setFlash] = useState(0);
-  const seq = useRef(0);
+  const seq = useRef(1);
+  /** The piece opens with a sheet up; focus only moves into it once someone has used it. */
+  const used = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
@@ -424,6 +428,9 @@ export function RulebookPhone() {
   }, [label]);
 
   useEffect(() => {
+    if (!used.current) {
+      return;
+    }
     if (sheetId) {
       const first = panelRef.current?.querySelector<HTMLElement>("button");
       first?.focus({ preventScroll: true });
@@ -447,6 +454,7 @@ export function RulebookPhone() {
   const replaceTop = (loc: Loc) => setStack((s) => [...s.slice(0, -1), loc]);
 
   function openSheet(next: SheetInput, msg: string) {
+    used.current = true;
     const active = document.activeElement;
     opener.current = active instanceof HTMLElement && rootRef.current?.contains(active) ? active : null;
     seq.current += 1;
@@ -460,6 +468,7 @@ export function RulebookPhone() {
     if (!sheet) {
       return;
     }
+    used.current = true;
     const active = document.activeElement;
     restore.current = active instanceof Node && panelRef.current?.contains(active) ? opener.current : null;
     setLeaving(reduce ? null : { sheet, from });
@@ -521,7 +530,7 @@ export function RulebookPhone() {
     }
     const name = GRID[top.chip].items[index]?.[0] ?? "";
     openSheet(
-      { kind: "detail", chip: top.chip, index, moves: 0, addr: null, shared: false },
+      { kind: "detail", chip: top.chip, index, moves: 0, addr: null },
       mode === "poc" ? `Opened ${name}. This sheet only closes with Back.` : `Opened ${name}. Drag it down, tap X or press Back.`,
     );
   }
@@ -548,20 +557,18 @@ export function RulebookPhone() {
     openSheet({ kind: "more" }, mode === "poc" ? "Opened More. This sheet only closes with a drag." : "Opened More.");
   }
 
-  function openShared() {
-    setStack([HOME]);
-    setKept(START);
-    openSheet({ kind: "detail", chip: "all", index: 0, moves: 0, addr: "/effect/neon-drift", shared: true }, "A shared link opened Neon drift. Press Back.");
-  }
-
   function changeMode(m: Mode) {
     if (m === mode) {
       return;
     }
     setMode(m);
-    setSheet(null);
+    setStack([HOME]);
+    setKept(START);
+    setSearching(false);
     setLeaving(null);
-    setLog(m === "poc" ? "Proof of concept. Sheets close in different ways. Open a card, then Create." : "Rules. Every sheet closes the same way.");
+    seq.current += 1;
+    setSheet({ ...FIRST, id: seq.current });
+    setLog(OPENING[m]);
   }
 
   function tapOutside() {
@@ -596,32 +603,12 @@ export function RulebookPhone() {
     }
   }
 
-  function nextBack(): string {
-    if (sheet) {
-      if (mode === "poc" && pocWay(sheet) === "drag") {
-        return "Does nothing. This sheet ignores it.";
-      }
-      if (sheet.kind === "detail" && sheet.shared) {
-        return "Closes the sheet and lands on Explore.";
-      }
-      if (sheet.kind === "detail" && sheet.moves > 0) {
-        return "Closes the sheet in one press.";
-      }
-      return "Closes the sheet.";
-    }
-    const prev = stack[stack.length - 2];
-    return prev ? `Returns to ${PLACE[prev.chip]}.` : "Leaves the app. Nothing is behind this page.";
-  }
-
   function backTag(): string {
     if (sheet && mode === "poc") {
       return pocWay(sheet) === "drag" ? "Ignored by this sheet" : "Closes this sheet";
     }
-    if (sheet?.kind === "detail" && sheet.shared) {
-      return "2 · Lands on Explore";
-    }
     if (sheet) {
-      return "2 · Closes the sheet first";
+      return "2 · Closes the sheet";
     }
     return "2 · Filters add no steps";
   }
@@ -640,27 +627,27 @@ export function RulebookPhone() {
   );
 
   return (
-    <Panel className={show ? "rp rp-on" : "rp"} hint="Esc works as Back">
+    <Panel className="rp rp-on" hint="Esc works as Back">
       <div className="rp-wrap" ref={rootRef} onKeyDown={onKeyDown}>
-        <div className="demo-bar">
+        <div className="rp-side">
           <Seg
             label="Version"
             value={mode}
             onChange={changeMode}
             options={[
-              { value: "rules", label: "Rules" },
-              { value: "poc", label: "Proof of concept" },
+              { value: "poc", label: "Before" },
+              { value: "rules", label: "After" },
             ]}
           />
-          <div className="rp-acts">
-            <button type="button" className="demo-btn rp-toggle" aria-pressed={show} onClick={() => setShow((v) => !v)}>
-              Show rules
-            </button>
-            <button type="button" className="demo-btn" onClick={openShared}>
-              <Icon name="link" size={14} />
-              Open a shared link
-            </button>
-          </div>
+          {mode === "rules" ? (
+            <ol className="rp-rules">
+              <li>Every sheet closes the same way: a drag, the X or Back.</li>
+              <li>Back closes an open sheet first. Filters and search add no steps.</li>
+              <li>The Create button is named for the page it is on.</li>
+            </ol>
+          ) : (
+            <p className="rp-before">The proof of concept the work started from. One sheet closes only with Back, the next only with a drag.</p>
+          )}
         </div>
 
         <div className="rp-phone" role="group" aria-label="Phone app">
@@ -711,7 +698,7 @@ export function RulebookPhone() {
                     </button>
                   ))}
                 </div>
-                {show && !sheet && <span className="rp-tag rp-tag-abs rp-tag-top">{top.page === "explore" ? "2 · Tabs sync to the link" : "2 · Filters sync to the link"}</span>}
+                {!sheet && <span className="rp-tag rp-tag-abs rp-tag-top">{top.page === "explore" ? "2 · Tabs sync to the link" : "2 · Filters sync to the link"}</span>}
               </div>
 
               <div className="rp-grid">
@@ -741,7 +728,7 @@ export function RulebookPhone() {
                   <Icon name="more" size={18} />
                   <span>More</span>
                 </button>
-                {show && !sheet && <span className="rp-tag rp-tag-abs rp-tag-fab">3 · Label follows the page</span>}
+                {!sheet && <span className="rp-tag rp-tag-abs rp-tag-fab">3 · Label follows the page</span>}
               </nav>
             </div>
 
@@ -758,7 +745,7 @@ export function RulebookPhone() {
                   key={sheet.id}
                   sheet={sheet}
                   mode={mode}
-                  tag={show ? sheetTag(sheet) : null}
+                  tag={sheetTag(sheet)}
                   panelRef={panelRef}
                   onClose={closeSheet}
                   onStep={step}
@@ -772,22 +759,13 @@ export function RulebookPhone() {
               <Icon name="back" size={14} />
               Back
             </button>
-            {show && <span className="rp-tag">{backTag()}</span>}
+            <span className="rp-tag">{backTag()}</span>
           </div>
         </div>
 
-        <div className="rp-readouts">
-          <div className="rp-read">
-            <span className="rp-k">Last action</span>
-            <p aria-live="polite" aria-atomic="true">
-              {log}
-            </p>
-          </div>
-          <div className="rp-read">
-            <span className="rp-k">Next Back</span>
-            <p className="rp-next">{nextBack()}</p>
-          </div>
-        </div>
+        <p className="rp-log" aria-live="polite" aria-atomic="true">
+          {log}
+        </p>
       </div>
     </Panel>
   );

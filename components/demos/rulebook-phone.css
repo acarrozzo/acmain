@@ -1,11 +1,22 @@
 /* Rulebook phone: a schematic phone app whose sheets, Back press and Create button follow the Mobile Nav v2 rules. */
 .demo.rp button { font-family: var(--font-mono); }
-.rp-wrap { display: grid; gap: 14px; min-width: 0; }
-.rp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.rp-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.rp-wrap { display: grid; gap: 14px 22px; min-width: 0; }
+.rp-side { display: grid; gap: 14px; align-content: start; justify-items: start; min-width: 0; }
+.rp-rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: rp; }
+.rp-rules li { counter-increment: rp; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 9px; font-size: 14px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.rp-rules li::before { content: counter(rp); display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 400 10px/1 var(--font-mono); }
+.rp-before { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.rp-log { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+/* Wide: the phone on the left, the rules and what just happened beside it. */
+@media (min-width: 620px) {
+  .rp-wrap { grid-template-columns: 276px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .rp-phone { grid-column: 1; grid-row: 1 / span 2; }
+  .rp-side { grid-column: 2; grid-row: 1; }
+  .rp-log { grid-column: 2; grid-row: 2; align-self: end; min-height: 4.4em; }
+}
 
 /* The phone: a bezel, a screen, and a system bar with Back under it. */
-.rp-phone { justify-self: center; display: flex; flex-direction: column; width: 100%; max-width: 300px; aspect-ratio: 1 / 2; padding: 9px 9px 0; border-radius: 38px; border: 1px solid var(--line-strong); background: var(--surface-2); }
+.rp-phone { justify-self: center; display: flex; flex-direction: column; width: 100%; max-width: 276px; aspect-ratio: 10 / 19; padding: 9px 9px 0; border-radius: 38px; border: 1px solid var(--line-strong); background: var(--surface-2); }
 .rp-screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 29px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .rp-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .rp-sys { flex: none; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 10px; }
@@ -42,7 +53,7 @@
 .rp-tall { aspect-ratio: 4 / 5; }
 .rp-audio svg { width: 58%; height: auto; }
 .rp-thumb-big { flex: none; }
-.rp-thumb-big.rp-square, .rp-thumb-big.rp-tall { width: auto; height: 210px; align-self: center; }
+.rp-thumb-big.rp-square, .rp-thumb-big.rp-tall { width: auto; height: 170px; align-self: center; }
 
 /* Tab bar with the raised Create button in the middle. */
 .rp-bar { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr); align-items: end; height: 54px; padding: 0 2px 7px; border-top: 1px solid var(--line); background: var(--surface); }
@@ -94,7 +105,7 @@
 .rp-back { appearance: none; flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 5px 12px 5px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 400 11px/1.2 var(--font-mono); cursor: pointer; }
 .rp-back:hover { border-color: var(--accent); }
 
-/* Show rules: dashed outlines on what each rule governs, with short labels. */
+/* The rule labels: dashed outlines on what each rule governs, with short tags. */
 .rp-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 400 9.5px/1.3 var(--font-mono); white-space: nowrap; pointer-events: none; }
 .rp-tag-abs { position: absolute; z-index: 3; max-width: calc(100% - 20px); }
 .rp-tag-top { right: 10px; bottom: -9px; }
@@ -104,13 +115,6 @@
 .rp-on .rp-app:not([inert]) .rp-fab-c { outline: 1.5px dashed var(--accent); outline-offset: 3px; }
 .rp-on .rp-layer:not(.rp-out) .rp-sheet { outline: 1.5px dashed var(--accent); outline-offset: -4px; }
 .rp-on .rp-back { outline: 1.5px dashed var(--accent); outline-offset: 2px; }
-
-/* Readouts under the phone. */
-.rp-readouts { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.rp-read { flex: 1 1 13rem; display: grid; gap: 4px; align-content: start; min-width: 0; }
-.rp-k { font: 400 10.5px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.rp-read p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
-.rp-read .rp-next { font-size: 14px; color: var(--ink-soft); }
 
 @keyframes rp-up { from { transform: translateY(100%); } }
 @keyframes rp-down { from { transform: translateY(var(--rp-from, 0px)); } to { transform: translateY(100%); } }

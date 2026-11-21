@@ -2,49 +2,38 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
-import { Panel, Seg } from "./kit";
+import { Panel, useReducedMotion } from "./kit";
 import "./workshop.css";
 
 /**
- * Three pieces of the workflow. Rule: real board-layout rules, lightly
- * paraphrased, drawing a schematic board. Cleanup: an invented first pass of
- * notes on one screen pair, pruned to four. Morning: the morning board with
- * sample data. Nothing here is sent anywhere.
+ * Three working pieces of the workflow, each beside the paragraph it belongs
+ * to. BoardRules: real board-layout rules, lightly paraphrased, drawing a
+ * schematic board; switch one off to see the board without it. NoteCleanup: an
+ * invented first pass of notes on one screen pair, pruned to four, by slider
+ * or one step at a time. MorningBoard: the morning board with sample data.
+ * Nothing here is sent anywhere.
  */
 
-type View = "rule" | "cleanup" | "morning";
-
-const HINT: Record<View, string> = {
-  rule: "Real rules, lightly paraphrased",
-  cleanup: "An example, not a real file",
-  morning: "Sample data",
-};
-
-export function Workshop() {
-  const [view, setView] = useState<View>("rule");
+export function BoardRules() {
   return (
-    <Panel className="ws" hint={HINT[view]}>
-      <div className="demo-bar">
-        <Seg
-          label="Part of the workflow"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: "rule", label: "Rule" },
-            { value: "cleanup", label: "Cleanup" },
-            { value: "morning", label: "Morning board" },
-          ]}
-        />
-      </div>
-      <div className="ws-pane" hidden={view !== "rule"}>
-        <RulePane />
-      </div>
-      <div className="ws-pane" hidden={view !== "cleanup"}>
-        <CleanupPane />
-      </div>
-      <div className="ws-pane" hidden={view !== "morning"}>
-        <MorningPane />
-      </div>
+    <Panel className="ws" hint="Real rules, lightly paraphrased">
+      <RulePane />
+    </Panel>
+  );
+}
+
+export function NoteCleanup() {
+  return (
+    <Panel className="ws" hint="An example, not a real file">
+      <CleanupPane />
+    </Panel>
+  );
+}
+
+export function MorningBoard() {
+  return (
+    <Panel className="ws" hint="Sample data">
+      <MorningPane />
     </Panel>
   );
 }
@@ -63,6 +52,7 @@ const RULES: Rule[] = [
   { id: "notes", text: "A Notes frame beside the flow, in sections.", without: "Notes scatter across the board, with no sections." },
 ];
 const ALL_ON: Rules = { pair: true, gap: true, title: true, box: true, ann: true, notes: true };
+const ALL_OFF: Rules = { pair: false, gap: false, title: false, box: false, ann: false, notes: false };
 
 const W = 84;
 const H = 78;
@@ -162,7 +152,9 @@ function RulePane() {
       <div className="ws-file">
         <div className="ws-file-hd">
           <span>Board rules</span>
-          <span>excerpt</span>
+          <span>
+            {RULES.length - off.length} of {RULES.length} on
+          </span>
         </div>
         <p className="ws-md" aria-hidden="true">
           ## Layout
@@ -172,17 +164,16 @@ function RulePane() {
             <li key={r.id}>
               <button
                 type="button"
+                role="switch"
                 className="ws-rl"
-                aria-pressed={rules[r.id]}
+                aria-checked={rules[r.id]}
                 onClick={() => toggle(r.id)}
                 onMouseEnter={() => setHl(r.id)}
                 onMouseLeave={() => setHl(null)}
                 onFocus={() => setHl(r.id)}
                 onBlur={() => setHl(null)}
               >
-                <span className="ws-ck" aria-hidden="true">
-                  - [<b>{rules[r.id] ? "x" : " "}</b>]
-                </span>
+                <span className="ws-sw" aria-hidden="true" />
                 <span className="ws-rt">{r.text}</span>
               </button>
             </li>
@@ -241,7 +232,7 @@ function RulePane() {
           <p aria-live="polite">
             {lastOff ? (
               <>
-                {RULES.length - off.length} of {RULES.length} rules on. {lastOff.without}
+                {RULES.length - off.length} of {RULES.length} rules on. {off.length === RULES.length ? "No rules, so every board comes out different." : lastOff.without}
               </>
             ) : (
               <>
@@ -249,11 +240,22 @@ function RulePane() {
               </>
             )}
           </p>
-          {lastOff && (
-            <button type="button" className="demo-btn" onClick={() => setRules(ALL_ON)}>
+          <div className="ws-all">
+            <button type="button" className="demo-btn" disabled={off.length === 0} onClick={() => setRules(ALL_ON)}>
               All on
             </button>
-          )}
+            <button
+              type="button"
+              className="demo-btn"
+              disabled={off.length === RULES.length}
+              onClick={() => {
+                setRules(ALL_OFF);
+                setLast(null);
+              }}
+            >
+              All off
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -297,7 +299,7 @@ function CleanupPane() {
   const pruned = step === max;
   const count = NOTES.length - Math.min(step, CUTS);
   const current = NOTES.find((n) => n.cut === step);
-  const say = pruned ? "Edited and sorted under four headings. This is the version a coworker sees." : (current?.why ?? "First pass, as the agent left it. Drag to prune.");
+  const say = pruned ? "Edited and sorted under four headings. This is the version a coworker sees." : (current?.why ?? "First pass, as the agent left it. Press Next to prune.");
 
   return (
     <div className="ws-clean">
@@ -308,6 +310,17 @@ function CleanupPane() {
           <span>First pass</span>
           <span>Pruned</span>
         </div>
+      </div>
+      <div className="ws-nav">
+        <button type="button" className="demo-btn" disabled={step === 0} onClick={() => setStep((n) => Math.max(0, n - 1))}>
+          <span aria-hidden="true">←</span> Prev
+        </button>
+        <span className="ws-nav-n">
+          Step {step + 1} of {max + 1}
+        </span>
+        <button type="button" className={pruned ? "demo-btn" : "demo-btn pri"} disabled={pruned} onClick={() => setStep((n) => Math.min(max, n + 1))}>
+          Next <span aria-hidden="true">→</span>
+        </button>
       </div>
       <div className="ws-out" aria-live="polite">
         <div className="ws-big">
@@ -355,7 +368,7 @@ function CleanupPane() {
 
 
 type Source = "Jira" | "Slack" | "Figma" | "GitHub";
-type Item = { id: string; src: Source; title: string; action: string; due?: string };
+type Item = { id: string; src: Source; title: string; action: string; due?: string; fresh?: boolean };
 
 const NEEDS: Item[] = [
   { id: "n1", src: "Figma", title: "Design lead asked why the share sheet spacing changed", action: "Reply with the spacing rule and link the frame." },
@@ -375,11 +388,20 @@ const RESOLVED: Item[] = [
   { id: "r2", src: "Slack", title: "PM approved the pricing page copy", action: "Nothing left to do." },
 ];
 
-function BoardItem({ it, onSaved }: { it: Item; onSaved: (title: string) => void }) {
+/** What the first scan turns up: two new items, and one active item that got resolved. */
+const SCAN_SOURCES = ["Jira", "Slack", "Figma comments", "GitHub"];
+const SCAN_STEP = 520;
+const FOUND_NEED: Item = { id: "n4", src: "Slack", title: "Engineer asked which Toast variant the upload error uses", action: "Point to the Toast page and reply in the thread.", fresh: true };
+const FOUND_FYI: Item = { id: "f3", src: "Jira", title: "Template picker moved into this sprint", action: "No action. The phone pass is already on the board.", fresh: true };
+const MERGED_ID = "a2";
+const MERGED: Item = { id: "r0", src: "GitHub", title: "My fix for caption text overflow was approved and merged", action: "Nothing left to do.", fresh: true };
+
+function BoardItem({ it, scans, onSaved }: { it: Item; scans: number; onSaved: (title: string) => void }) {
   const fid = `ws-note-${it.id}`;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState("");
+  const [savedAt, setSavedAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
 
@@ -400,6 +422,7 @@ function BoardItem({ it, onSaved }: { it: Item; onSaved: (title: string) => void
       return;
     }
     setSaved(text);
+    setSavedAt(scans);
     onSaved(it.title);
     close();
   };
@@ -410,6 +433,7 @@ function BoardItem({ it, onSaved }: { it: Item; onSaved: (title: string) => void
         <p className="ws-it-t">
           <span className="ws-src">{it.src}</span>
           {it.title}
+          {it.fresh && <span className="ws-new">New</span>}
           {it.due && <span className="ws-due">Due {it.due}</span>}
         </p>
         <p className="ws-it-a">
@@ -439,7 +463,7 @@ function BoardItem({ it, onSaved }: { it: Item; onSaved: (title: string) => void
       </button>
       {saved && !open && (
         <p className="ws-mine">
-          <span>Saved for the next scan</span>
+          <span>{savedAt < scans ? "Picked up by the scan" : "Saved for the next scan"}</span>
           {saved}
         </p>
       )}
@@ -471,7 +495,7 @@ function BoardItem({ it, onSaved }: { it: Item; onSaved: (title: string) => void
   );
 }
 
-function Group({ title, items, onSaved }: { title: string; items: Item[]; onSaved: (title: string) => void }) {
+function Group({ title, items, scans, onSaved }: { title: string; items: Item[]; scans: number; onSaved: (title: string) => void }) {
   const hid = `ws-grp-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
     <div className="ws-grp">
@@ -481,7 +505,7 @@ function Group({ title, items, onSaved }: { title: string; items: Item[]; onSave
       </p>
       <ul className="ws-items" aria-labelledby={hid}>
         {items.map((it) => (
-          <BoardItem key={it.id} it={it} onSaved={onSaved} />
+          <BoardItem key={it.id} it={it} scans={scans} onSaved={onSaved} />
         ))}
       </ul>
     </div>
@@ -490,26 +514,95 @@ function Group({ title, items, onSaved }: { title: string; items: Item[]; onSave
 
 function MorningPane() {
   const rid = "ws-resolved";
+  const reduce = useReducedMotion();
   const [showResolved, setShowResolved] = useState(false);
   const [said, setSaid] = useState("");
+  /** Which source the scan is reading, or null when it is idle. */
+  const [at, setAt] = useState<number | null>(null);
+  const [scans, setScans] = useState(0);
   const onSaved = (title: string) => setSaid(`Note saved for the next scan: ${title}. Nothing was sent.`);
+
+  const finish = () => {
+    setAt(null);
+    setScans((n) => n + 1);
+    setSaid(scans === 0 ? "Scan done. Two new items, one resolved." : "Scan done. Nothing new since the last one.");
+  };
+
+  useEffect(() => {
+    if (at === null) {
+      return;
+    }
+    const t = window.setTimeout(() => {
+      if (at + 1 < SCAN_SOURCES.length) {
+        setAt(at + 1);
+      } else {
+        finish();
+      }
+    }, SCAN_STEP);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
+
+  const scan = () => {
+    if (at !== null) {
+      return;
+    }
+    if (reduce) {
+      finish();
+      return;
+    }
+    setSaid("Scanning.");
+    setAt(0);
+  };
+
+  const found = scans > 0;
+  const fresh = scans === 1;
+  const mark = (it: Item): Item => ({ ...it, fresh: fresh && it.fresh });
+  const needs = found ? [mark(FOUND_NEED), ...NEEDS] : NEEDS;
+  const active = found ? ACTIVE.filter((it) => it.id !== MERGED_ID) : ACTIVE;
+  const fyi = found ? [...FYI, mark(FOUND_FYI)] : FYI;
+  const resolved = found ? [mark(MERGED), ...RESOLVED] : RESOLVED;
+
+  let line = "Last scan this morning";
+  if (at !== null) {
+    line = `Scanning ${SCAN_SOURCES[at]}`;
+  } else if (scans === 1) {
+    line = "Scanned just now: 2 new, 1 resolved";
+  } else if (scans > 1) {
+    line = "Scanned just now: nothing new";
+  }
+
   return (
     <div className="ws-morn">
-      <p className="ws-scan">Scanned Jira, Slack, Figma comments and GitHub</p>
-      <Group title="Needs my response" items={NEEDS} onSaved={onSaved} />
-      <Group title="Active, by due date" items={ACTIVE} onSaved={onSaved} />
-      <Group title="FYI" items={FYI} onSaved={onSaved} />
+      <div className="ws-scanbar">
+        <div className="ws-scan">
+          <p>{line}</p>
+          <ul className="ws-srcs" aria-hidden="true">
+            {SCAN_SOURCES.map((src, i) => (
+              <li key={src} className={at === null ? undefined : i < at ? "is-done" : i === at ? "is-now" : "is-wait"}>
+                {src}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <button type="button" className={scans === 0 ? "demo-btn pri" : "demo-btn"} disabled={at !== null} onClick={scan}>
+          {at !== null ? "Scanning" : scans === 0 ? "Run daily scan" : "Scan again"}
+        </button>
+      </div>
+      <Group title="Needs my response" items={needs} scans={scans} onSaved={onSaved} />
+      <Group title="Active, by due date" items={active} scans={scans} onSaved={onSaved} />
+      <Group title="FYI" items={fyi} scans={scans} onSaved={onSaved} />
       <div className="ws-grp">
         <button type="button" className="ws-grp-h ws-grp-btn" aria-expanded={showResolved} aria-controls={rid} onClick={() => setShowResolved((v) => !v)}>
           <span>Resolved</span>
-          <span className="ws-n">{RESOLVED.length}</span>
+          <span className="ws-n">{resolved.length}</span>
           <span className="ws-chev" aria-hidden="true">
             ›
           </span>
         </button>
         <ul id={rid} className="ws-items" aria-label="Resolved" hidden={!showResolved}>
-          {RESOLVED.map((it) => (
-            <BoardItem key={it.id} it={it} onSaved={onSaved} />
+          {resolved.map((it) => (
+            <BoardItem key={it.id} it={it} scans={scans} onSaved={onSaved} />
           ))}
         </ul>
       </div>

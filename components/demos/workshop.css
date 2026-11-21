@@ -9,14 +9,18 @@
 .ws-file { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); font: 400 11.5px/1.5 var(--font-mono); color: var(--ink); min-width: 0; }
 .ws-file-hd { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
 .ws-md { margin: 0; padding: 8px 10px 2px; color: var(--accent); }
-.ws-rules { list-style: none; margin: 0; padding: 2px 4px 6px; }
-.ws .ws-rl { appearance: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 7px; width: 100%; margin: 0; padding: 5px 6px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.ws .ws-rl:hover { background: var(--surface-3); }
+.ws-rules { display: grid; gap: 5px; list-style: none; margin: 0; padding: 6px; }
+/* Each rule is a switch: a bordered row with a track and knob, so it reads as something to press. */
+.ws .ws-rl { appearance: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 9px; align-items: start; width: 100%; margin: 0; padding: 7px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.ws .ws-rl:hover { border-color: var(--accent); background: var(--surface-3); }
 .ws .ws-rl:focus-visible { outline-offset: -2px; }
-.ws-ck { color: var(--muted); white-space: pre; }
-.ws-ck b { font-weight: 400; color: var(--accent); }
+.ws-sw { position: relative; width: 24px; height: 14px; margin-top: 2px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-3); transition: background-color .2s ease, border-color .2s ease; }
+.ws-sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--ws-ease), background-color .2s ease; }
+.ws-rl[aria-checked="true"] .ws-sw { background: var(--accent); border-color: var(--accent); }
+.ws-rl[aria-checked="true"] .ws-sw::after { transform: translateX(10px); background: var(--accent-ink); }
 .ws-rt { transition: color .2s ease; text-decoration-thickness: 1px; }
-.ws-rl[aria-pressed="false"] .ws-rt { color: var(--muted); text-decoration-line: line-through; }
+.ws-rl[aria-checked="false"] { background: none; border-style: dashed; }
+.ws-rl[aria-checked="false"] .ws-rt { color: var(--muted); text-decoration-line: line-through; }
 
 /* The canvas works in board units (84 by 78); every box is placed in percent so it scales with the card. */
 .ws-cv { position: relative; width: 100%; max-width: 380px; justify-self: center; aspect-ratio: 84 / 78; border: 1px solid var(--line); border-radius: 6px; background-color: var(--surface-2); background-image: radial-gradient(circle, var(--line-strong) 0.7px, transparent 1px); background-size: 10px 10px; overflow: hidden; }
@@ -115,7 +119,16 @@
 }
 
 .ws-morn { display: grid; gap: 12px; }
-.ws-scan { margin: 0; font: 400 10.5px/1.4 var(--font-mono); color: var(--muted); }
+.ws-scanbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.ws-scanbar .demo-btn { font-family: var(--font-mono); }
+.ws-scan { display: grid; gap: 5px; min-width: 0; font: 400 10.5px/1.4 var(--font-mono); color: var(--muted); }
+.ws-scan p { margin: 0; color: var(--ink-soft); }
+.ws-srcs { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.ws-srcs li { padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; line-height: 1.6; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.ws-srcs .is-wait { opacity: .5; }
+.ws-srcs .is-now { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ws-srcs .is-done { border-color: var(--line-strong); color: var(--ink-soft); }
+.ws-new { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 3px; background: var(--accent); font: 400 10px/1.6 var(--font-mono); color: var(--accent-ink); vertical-align: 1px; }
 .ws-grp { display: grid; gap: 6px; }
 .ws-grp-h { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 400 10.5px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .ws-n { letter-spacing: 0; color: var(--muted); }
@@ -151,6 +164,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ws-cv > span, .ws-ann, .ws-mk, .ws-rt, .ws-chip, .ws-chev { transition: none; }
+  .ws-cv > span, .ws-ann, .ws-mk, .ws-rt, .ws-chip, .ws-chev, .ws-rl, .ws-sw, .ws-sw::after, .ws-srcs li { transition: none; }
   .ws-pruned { animation: none; }
 }
+
+/* Cleanup: Prev and Next step through the same cuts as the slider. */
+.ws-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ws-nav .demo-btn { font-family: var(--font-mono); }
+.ws-nav-n { font: 400 11px/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ws-all { display: flex; gap: 6px; }
+.ws-all .demo-btn { font-family: var(--font-mono); }

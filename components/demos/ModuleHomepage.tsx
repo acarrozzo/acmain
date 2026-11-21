@@ -12,7 +12,6 @@ import "./module-homepage.css";
 
 type Day = "quiet" | "storm" | "election";
 type SlotId = "trending" | "live" | "results" | "top" | "tv" | "games" | "basic";
-type Pick = "num" | "photo";
 type TopSize = "std" | "compact" | "grown";
 
 type Front = {
@@ -139,8 +138,6 @@ const RACES: { race: string; a: [string, number]; b: [string, number] }[] = [
   { race: "State Senate, District 4", a: ["Petrakis", 51], b: ["Doyle", 49] },
   { race: "Prop 1, bay cleanup bond", a: ["Yes", 63], b: ["No", 37] },
 ];
-
-const AB = ["Beach parking rises $2 next summer", "A Bay Shore diner turns 70", "Where to see fall color on the North Fork"];
 
 const MOVE = 460;
 const FADE = 220;
@@ -333,72 +330,6 @@ function SlotBody({ slot, day }: { slot: SlotId; day: Day }) {
   }
 }
 
-function AbTest() {
-  const [pick, setPick] = useState<Pick | null>(null);
-  const out = (v: Pick) => (pick ? (v === "photo" ? "up" : "down") : undefined);
-  return (
-    <div className="mh-ab">
-      <div className="mh-ab-hd">
-        <span className="mh-ab-k">A/B test</span>
-        <p className="mh-q">Which headline list got more clicks?</p>
-      </div>
-      <div className="mh-vs" role="group" aria-label="Headline list variants">
-        <button type="button" className="mh-var" aria-pressed={pick === "num"} data-out={out("num")} onClick={() => setPick("num")}>
-          <span className="mh-var-k">
-            A · Numbered{pick === "num" && <span className="mh-mine"> · Your pick</span>}
-          </span>
-          <span className="mh-rows">
-            {AB.map((h, i) => (
-              <span key={h} className="mh-row">
-                <span className="mh-num">{i + 1}</span>
-                <span>{h}</span>
-              </span>
-            ))}
-          </span>
-          {pick && (
-            <span className="mh-out">
-              <span aria-hidden="true">↓ </span>Fewer clicks
-            </span>
-          )}
-        </button>
-        <button type="button" className="mh-var" aria-pressed={pick === "photo"} data-out={out("photo")} onClick={() => setPick("photo")}>
-          <span className="mh-var-k">
-            B · With photos{pick === "photo" && <span className="mh-mine"> · Your pick</span>}
-          </span>
-          <span className="mh-rows">
-            {AB.map((h, i) => (
-              <span key={h} className="mh-row mh-row-ph">
-                <Thumb v={i + 1} />
-                <span>{h}</span>
-              </span>
-            ))}
-          </span>
-          {pick && (
-            <span className="mh-out">
-              <span aria-hidden="true">↑ </span>More clicks · Shipped
-            </span>
-          )}
-        </button>
-      </div>
-      <div className="mh-reveal" aria-live="polite">
-        {pick ? (
-          <>
-            <p>
-              {pick === "photo" ? "Right. " : "Not this one. "}
-              Numbers lowered click-through and photos raised it. We shipped the photos.
-            </p>
-            <button type="button" className="demo-btn" onClick={() => setPick(null)}>
-              Reset
-            </button>
-          </>
-        ) : (
-          <p>Pick one to see the result.</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function ModuleHomepage() {
   const [day, setDay] = useState<Day>("quiet");
   const [sys, setSys] = useState(false);
@@ -537,8 +468,6 @@ export function ModuleHomepage() {
         {FRONT[day].note}
         {sys && <span className="mh-stack">Slots, top to bottom: {stack.map((s) => LAYOUT[s]).join(", ")}</span>}
       </p>
-
-      <AbTest />
     </Panel>
   );
 }

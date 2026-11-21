@@ -1,10 +1,9 @@
 /* Two feeds: one stand-in screen with a picture-in-picture, one clock, one scrubber. The screen stays dark in both themes, so its colors swap per theme. */
-.tf { --tf-screen: var(--ink); --tf-on: var(--paper); --tf-a: var(--accent-hi); --tf-b: var(--accent-hi); --tf-dim: var(--muted); --tf-warn: #8a5a12; --tf-in: clamp(8px, 2.6cqi, 14px); }
-.dark .tf { --tf-screen: var(--paper); --tf-on: var(--ink); --tf-a: var(--accent); --tf-b: var(--accent-hi); --tf-warn: #d8a84e; }
+/* The feeds keep their own colors in both themes: red for The Fighter, blue for The Father. */
+.tf { --tf-screen: var(--ink); --tf-on: var(--paper); --tf-a: #e5534b; --tf-b: #4d8df6; --tf-dim: #2c4a8a; --tf-warn: #8a5a12; --tf-in: clamp(8px, 2.6cqi, 14px); }
+.dark .tf { --tf-screen: var(--paper); --tf-on: var(--ink); --tf-warn: #d8a84e; }
 .tf-body { display: grid; gap: 14px; min-width: 0; }
 
-.tf-gap { padding: 4px 10px; border-radius: 999px; font: 400 11.5px/1.3 var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--accent-soft); color: var(--accent); }
-.tf-gap-off { background: color-mix(in oklab, var(--tf-warn) 14%, transparent); color: var(--tf-warn); }
 
 .tf-screen { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--tf-screen); color: var(--tf-on); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .tf-main { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -15,6 +14,7 @@
 .tf-name, .tf-stand { position: absolute; top: var(--tf-in); pointer-events: none; }
 .tf-name { left: var(--tf-in); display: inline-flex; align-items: center; gap: 7px; }
 .tf-name i { width: 7px; height: 7px; border-radius: 50%; background: var(--tf-a); }
+.tf-screen[data-feed="1"] .tf-name i { background: var(--tf-b); }
 .tf-live .tf-name i { animation: tf-rec 1.6s ease-in-out infinite; }
 @keyframes tf-rec { 50% { opacity: .3; } }
 .tf-stand { right: var(--tf-in); padding: 2px 7px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--tf-on) 35%, transparent); color: color-mix(in oklab, var(--tf-on) 82%, transparent); letter-spacing: .08em; }
@@ -41,7 +41,6 @@
 .tf-range::-moz-range-track { height: 6px; border-radius: 999px; background: repeating-linear-gradient(to right, transparent 0 calc(100% / 6 - 2px), var(--surface) calc(100% / 6 - 2px) calc(100% / 6)) 8px 0 / calc(100% - 16px) 100% no-repeat, linear-gradient(to right, var(--accent) calc(8px + (100% - 16px) * var(--f)), var(--surface-3) 0); }
 .tf-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; border: 3px solid var(--surface); background: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
 .tf-range::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--surface); background: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
-.tf-ghost { position: absolute; top: 50%; left: calc(8px + (100% - 16px) * var(--g)); width: 10px; height: 10px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--tf-warn); background: var(--surface); pointer-events: none; }
 .tf-time { font: 400 12px/1 var(--font-mono); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .tf-row { display: flex; gap: 10px; }
