@@ -15,8 +15,8 @@ type Example = { short: string; long: string };
 type Outcome = "dropped" | "shipped" | "designed";
 
 const EXAMPLE: Example = {
-  short: "dog food ad, upbeat",
-  long: "A scruffy terrier races across a sunlit kitchen to a full bowl, filmed low at the dog's eye level. Quick, bouncy cuts catch the tail wags and the first crunchy bite over a bright ukulele track. End on the dog asleep in a patch of sun, the open bag beside it.",
+  short: "hiking boot ad, upbeat",
+  long: "A hiker laces up worn leather boots on a tailgate at first light, filmed low at ground level. Quick, bouncy cuts follow the boots over creek stones, switchbacks and a muddy ridge to a bright acoustic guitar track. End on the boots drying by a campfire, the valley going gold behind.",
 };
 
 const DESIGNS: { value: Design; label: string; what: string; outcome: Outcome; result: string }[] = [

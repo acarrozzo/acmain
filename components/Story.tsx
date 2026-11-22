@@ -36,7 +36,21 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
   const g = useContext(GalleryCtx);
   const i = g ? g.figures.findIndex((x) => x.image === f.image) : -1;
   const img = <img src={f.image} alt={f.alt} loading={lead ? "eager" : "lazy"} decoding="async" />;
-  const art = (
+  const art = f.device === "laptop" ? (
+    <div className="dev dev-laptop">
+      <div className="dev-screen">{img}</div>
+      <div className="dev-base" aria-hidden="true" />
+    </div>
+  ) : f.device === "phone" ? (
+    <div className="dev dev-phones">
+      <div className="dev-phone">{img}</div>
+      {f.more?.map((m) => (
+        <div key={m.image} className="dev-phone">
+          <img src={m.image} alt={m.alt} loading="lazy" decoding="async" />
+        </div>
+      ))}
+    </div>
+  ) : (
     <div className={f.plate ? "win win-bare" : "win"}>
       {!f.plate && (
         <div className="win-bar" aria-hidden="true">
@@ -56,7 +70,7 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
     ) : (
       art
     );
-  const cls = ["fig", lead && "fig-lead", f.plate && "fig-plate", f.half && "fig-half"].filter(Boolean).join(" ");
+  const cls = ["fig", lead && "fig-lead", f.plate && "fig-plate", f.half && "fig-half", f.device && "fig-dev"].filter(Boolean).join(" ");
   return (
     <figure className={cls}>
       <div className={f.note ? "stage stage-row" : "stage"}>

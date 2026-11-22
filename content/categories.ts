@@ -18,12 +18,12 @@ export const categories: Category[] = [
     listing: "featured",
     hero: "/img/p/newsday-interactives.webp",
     featured: [
+      "quickframe-ai",
       "qf-mobile",
       "qf-design-system",
       "enhance-prompt",
       "shipped-in-code",
       "how-i-work",
-      "quickframe-ai",
       "quickframe-marketplace",
       "newsday-com",
       "newsday-interactives",

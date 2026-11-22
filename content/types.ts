@@ -54,6 +54,10 @@ export type Figure = {
   plate?: boolean;
   /** Half the column, for artwork that needs no room. */
   half?: boolean;
+  /** Draw the screenshot inside a device instead of a window: a laptop, or phones side by side. */
+  device?: "laptop" | "phone";
+  /** More screenshots beside the first, each in the same device. Phones only. */
+  more?: { image: string; alt: string }[];
   /** Text beside the image, on the same stage; the image takes the left half. */
   note?: string;
   /** Buttons under the note. */
@@ -115,6 +119,8 @@ export type Project = {
   body?: Block[];
   /** Hero image path under /public: the card image, and the strip's first slide. Optional; a typographic tile stands in. */
   hero?: string;
+  /** Slugs of projects that belong under this one, shown as rows on its page (a product's case studies). */
+  related?: string[];
   /** Extra images for the project page's screenshot strip. */
   gallery?: string[];
   /** Named screenshots that do not exist yet; shown as typographic tiles. */

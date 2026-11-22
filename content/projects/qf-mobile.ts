@@ -11,6 +11,7 @@ export const qfMobile: Project = {
   line: "The app around the video editor, redesigned for the phone, with one set of rules for every sheet, tab and Back press.",
   tags: ["Mobile", "Navigation", "QuickFrame AI"],
   mark: "MB",
+  hero: "/img/qfai/phone-three-up.webp",
   facts: [
     { label: "Role", value: "Product designer" },
     { label: "Scope", value: "The app around the editor" },
@@ -30,6 +31,12 @@ export const qfMobile: Project = {
     "Starting in March 2026 I designed the phone versions of Explore, the asset library, and the video, image and audio generation screens.",
     "In August I took on Mobile Nav v2: eight tickets covering the app shell, navigation and gestures, creation flows, search and filters, browse pages, bottom sheets and billing. It started from an engineering proof of concept that proved the idea but wasn't consistent yet. One sheet closed with a drag and the next closed with Back.",
     "So most of the work was deciding the rules. One way to dismiss every sheet. A defined answer for what Back does after a deep link or a filter change. A Create button that changes with its page: Create project on Explore, Create ad on TV, Add asset on Assets.",
+    {
+      image: "/img/qfai/phone-three-up.webp",
+      alt: "Three QuickFrame AI phone screens side by side. Explore, with a heading, a Create project button and two featured tool tiles. The same screen with a Create a New Project sheet open, offering Create Product Ad, Create Custom Ad and Create Blank Project. The Assets page, with Videos, Images and Audio tabs, a search field and a two-column grid of video thumbnails; its centre button reads Add Video.",
+      caption: "Explore, the Create sheet and Assets. The centre button reads Create on Explore and Add Video on Assets. Rebuilt in Figma from the shipped code, with placeholder footage.",
+      plate: true,
+    },
     {
       image: "/img/qfai/mobile-browse-pages.webp",
       alt: "Three QuickFrame AI phone screens: the Styles page with search, filter chips and a two-column grid of ad styles; the Effects page with the same top bar, filters and tab bar; and an effect opened as a full-height sheet with a close button and a video player.",

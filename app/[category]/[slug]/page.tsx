@@ -46,7 +46,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const w = categoryById(p.category);
   const entries = entriesOf(p);
   const latest = latestEntryOf(p);
-  const siblingProjects = projectsInCategory(w).filter((s) => s.slug !== p.slug).slice(0, 4);
+  /** A product's case studies, when it names them; they are left out of the sibling rows so nothing shows twice. */
+  const related = (p.related ?? []).map((s) => projects.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const siblingProjects = projectsInCategory(w).filter((s) => s.slug !== p.slug && !related.includes(s)).slice(0, 4);
 
   /** The screenshot strip: the hero first, then the gallery. */
   const slides: { src: string; caption?: string }[] = [
@@ -136,6 +138,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section className="h-sec">
+            <div className="h-sh"><h2>Case studies</h2><span className="h-cnt"><span>{related.length}</span></span></div>
+            <CompactRows list={related} cat={w} />
           </section>
         )}
 

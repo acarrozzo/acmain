@@ -17,17 +17,17 @@ type Revision = "note" | "v2" | "approved";
 type Lane = "brand" | "staff" | "makers";
 type Mail = { kind: "mail"; from: Lane; to: Lane; fromName: string; toName: string; subject: string } | { kind: "matched" };
 
-const BRAND = "Juniper Outdoor";
+const BRAND = "Kings Trail Co.";
 const STEPS = ["Brief", "Bids", "Choose", "Revise", "Deliver"] as const;
 const CHOOSE = 2;
 const LAST = STEPS.length - 1;
 
 const CAPTIONS: string[] = [
-  "Juniper Outdoor builds a brief. Matched makers see it in the same workspace.",
+  "Kings Trail Co. builds a brief. Matched makers see it in the same workspace.",
   "Makers bid with a price, a pitch and examples of their work.",
-  "Juniper chooses from a ranked list.",
+  "Kings Trail chooses from a ranked list.",
   "Feedback lands on one deliverable. Upload v2 as the maker, then approve it as the brand.",
-  "Juniper downloads the finished files from the same place the maker uploaded them.",
+  "Kings Trail downloads the finished files from the same place the maker uploaded them.",
 ];
 
 const MAKERS: Maker[] = [
@@ -49,17 +49,17 @@ const LANES: { id: Lane; label: string }[] = [
 const LANE_INDEX: Record<Lane, number> = { brand: 0, staff: 1, makers: 2 };
 
 const THREAD: Mail[] = [
-  { kind: "mail", from: "brand", to: "staff", fromName: "Juniper", toName: "QuickFrame", subject: "Need a fall spot, 30 s and 15 s" },
+  { kind: "mail", from: "brand", to: "staff", fromName: "Kings Trail", toName: "QuickFrame", subject: "Need a fall spot, 30 s and 15 s" },
   { kind: "mail", from: "staff", to: "makers", fromName: "QuickFrame", toName: "Makers", subject: "Anyone free for an outdoor brand?" },
   { kind: "mail", from: "makers", to: "staff", fromName: "A maker", toName: "QuickFrame", subject: "Re: Maybe. What's the budget?" },
   { kind: "mail", from: "makers", to: "staff", fromName: "Another maker", toName: "QuickFrame", subject: "Re: Reel and rates attached" },
-  { kind: "mail", from: "staff", to: "brand", fromName: "QuickFrame", toName: "Juniper", subject: "Fwd: Three makers to look at" },
-  { kind: "mail", from: "brand", to: "staff", fromName: "Juniper", toName: "QuickFrame", subject: "Re: Fwd: Any more samples?" },
+  { kind: "mail", from: "staff", to: "brand", fromName: "QuickFrame", toName: "Kings Trail", subject: "Fwd: Three makers to look at" },
+  { kind: "mail", from: "brand", to: "staff", fromName: "Kings Trail", toName: "QuickFrame", subject: "Re: Fwd: Any more samples?" },
   { kind: "matched" },
   { kind: "mail", from: "staff", to: "makers", fromName: "QuickFrame", toName: "The maker", subject: "You're on. Brief attached" },
   { kind: "mail", from: "makers", to: "staff", fromName: "The maker", toName: "QuickFrame", subject: "v1 is up, link inside" },
-  { kind: "mail", from: "staff", to: "brand", fromName: "QuickFrame", toName: "Juniper", subject: "Fwd: v1 for review" },
-  { kind: "mail", from: "brand", to: "staff", fromName: "Juniper", toName: "QuickFrame", subject: "Re: Fwd: Brighter opening on the 15?" },
+  { kind: "mail", from: "staff", to: "brand", fromName: "QuickFrame", toName: "Kings Trail", subject: "Fwd: v1 for review" },
+  { kind: "mail", from: "brand", to: "staff", fromName: "Kings Trail", toName: "QuickFrame", subject: "Re: Fwd: Brighter opening on the 15?" },
   { kind: "mail", from: "staff", to: "makers", fromName: "QuickFrame", toName: "The maker", subject: "Fwd: Re: Fwd: Notes" },
   { kind: "mail", from: "makers", to: "staff", fromName: "The maker", toName: "QuickFrame", subject: "Final files, link expires Friday" },
 ];
@@ -269,7 +269,7 @@ export function MarketplaceRun() {
     );
     maker = (
       <>
-        <p className="mr-line">{chosen ? `${chosen.name} got the job.` : "Waiting for Juniper to choose."}</p>
+        <p className="mr-line">{chosen ? `${chosen.name} got the job.` : "Waiting for Kings Trail to choose."}</p>
         <ul className="mr-rows">
           {MAKERS.map((m) => {
             let tone = "wait";
@@ -343,7 +343,7 @@ export function MarketplaceRun() {
     maker = (
       <>
         <div className="mr-note">
-          <span className="mr-k">Juniper, on the 15 s cutdown</span>
+          <span className="mr-k">Kings Trail, on the 15 s cutdown</span>
           <p>Brighten the opening shot.</p>
         </div>
         <ul className="mr-deliv" aria-label="Versions">
@@ -393,7 +393,7 @@ export function MarketplaceRun() {
     );
     maker = (
       <>
-        <p className="mr-line">Delivered to Juniper</p>
+        <p className="mr-line">Delivered to Kings Trail</p>
         <ul className="mr-files">
           {FILES.map((f) => (
             <li key={f.name}>
@@ -407,7 +407,7 @@ export function MarketplaceRun() {
             </li>
           ))}
         </ul>
-        <p className="mr-small">Juniper downloads what you uploaded, from the same place.</p>
+        <p className="mr-small">Kings Trail downloads what you uploaded, from the same place.</p>
       </>
     );
   }
