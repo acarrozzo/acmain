@@ -43,6 +43,15 @@ export type Entry = {
 export type Fact = { label: string; value: string };
 
 /**
+ * How a piece of media is held on the page. "now" is the original tinted
+ * stage with a window or a drawn device; "bare" is the picture alone; "hair"
+ * adds one hairline; "lift" a soft shadow; "mat" a flat panel behind it.
+ */
+export type Frame = "now" | "bare" | "hair" | "lift" | "mat";
+/** How wide media runs: the text column, a breakout (about 1.4x), or wide (about 1.8x). */
+export type Width = "col" | "break" | "wide";
+
+/**
  * A full-width image inside a project's story, with an optional caption.
  * A `plate` is a brand plate or artwork rather than a screenshot: it keeps
  * the frame but drops the window bar.
@@ -62,10 +71,15 @@ export type Figure = {
   note?: string;
   /** Buttons under the note. */
   links?: Link[];
+  /** The same picture with a transparent background, shown instead of `image` when the frame is "bare". */
+  cutout?: string;
+  /** Frame and width for this figure. Left out, the page picks by the kind of media. */
+  frame?: Frame;
+  width?: Width;
 };
 
 /** A self-hosted or hotlinked clip inside a story, with the same stage as a figure. */
-export type Video = { video: string; caption?: string; poster?: string; /** 1:1 clip (a social cut) rather than 16:9. */ square?: boolean };
+export type Video = { video: string; caption?: string; poster?: string; /** 1:1 clip (a social cut) rather than 16:9. */ square?: boolean; /** Frame and width; on a row of clips the first clip's apply to the row. */ frame?: Frame; width?: Width };
 
 /** A quietly highlighted paragraph that stands apart from the story, e.g. a later update. */
 export type Aside = { aside: string; /** Small label above it, e.g. "Update, 2026". */ label?: string };
@@ -86,7 +100,7 @@ export type DemoId =
   | "lg-rooms";
 
 /** A working piece of the work, on the same stage as a figure. When a story opens on one, it leads the page. */
-export type Demo = { demo: DemoId; caption?: string };
+export type Demo = { demo: DemoId; caption?: string; frame?: Frame; width?: Width };
 
 /** A small heading inside a long story, e.g. "The problem". */
 export type Heading = { heading: string };

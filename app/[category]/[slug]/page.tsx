@@ -5,7 +5,8 @@ import { Footer } from "@/components/Footer";
 import { EntryList } from "@/components/Entries";
 import { Preview } from "@/components/home/Preview";
 import { CompactRows } from "@/components/home/Sections";
-import { Fig, Gallery, Story, Vid } from "@/components/Story";
+import { Fig, Gallery, Story, Vids } from "@/components/Story";
+import { MediaPicks } from "@/components/MediaTune";
 import { isDemo, isFigure, isVideo, type Video } from "@/content/types";
 import { DemoBlock } from "@/components/demos";
 import {
@@ -103,9 +104,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             ) : leadDemo ? (
               <DemoBlock d={leadDemo} lead />
             ) : leadVids.length > 0 ? (
-              <div className={leadVids.length > 1 ? "vid-row" : undefined}>
-                {leadVids.map((v) => <Vid key={v.video} v={v} />)}
-              </div>
+              <Vids vids={leadVids} />
             ) : p.hero ? (
               <button type="button" className={`h-th${p.square ? " h-sq" : ""}`} aria-label={`Preview ${p.name}`} data-preview={p.hero} data-name={p.name} data-sub={`${w.name} · ${p.line}`} data-href={projectPath(p)}>
                 <img src={p.hero} alt="" />
@@ -120,6 +119,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             </section>
           )}
         </Gallery>
+        <MediaPicks />
 
         <dl className="h-facts">
           {facts.map((f) => <span key={f.k} className="contents"><dt>{f.k}</dt><dd>{f.v}</dd></span>)}

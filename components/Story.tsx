@@ -4,6 +4,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { isAside, isDemo, isFigure, isHeading, isVideo, type Aside, type Block, type Demo, type Figure, type Heading, type Video } from "@/content/types";
 import { DemoBlock } from "./demos";
 import { ExternalMark } from "./ui";
+import { Tuner, useDisplay, type Display } from "./MediaTune";
+
+/** The display a figure gets when its content does not name one: a hairline at breakout width, a mat for phones, the text column for artwork with a note. */
+function recFig(f: Figure): Display {
+  const frame = f.frame ?? (f.device === "phone" ? "mat" : f.cutout ? "bare" : "hair");
+  const width = f.width ?? (f.note || f.half ? "col" : "break");
+  return { frame, width };
+}
 
 type GalleryApi = { figures: Figure[]; open: (i: number) => void };
 const GalleryCtx = createContext<GalleryApi | null>(null);
@@ -35,7 +43,11 @@ export function Gallery({ figures, children }: { figures: Figure[]; children: Re
 export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
   const g = useContext(GalleryCtx);
   const i = g ? g.figures.findIndex((x) => x.image === f.image) : -1;
-  const img = <img src={f.image} alt={f.alt} loading={lead ? "eager" : "lazy"} decoding="async" />;
+  const rec = recFig(f);
+  const [d, setD] = useDisplay(f.image, rec);
+  /** A cutout has no background of its own, so it only stands in when nothing is drawn behind or around the picture. */
+  const cut = d.frame === "bare" && f.cutout ? f.cutout : null;
+  const img = <img src={cut ?? f.image} alt={f.alt} loading={lead ? "eager" : "lazy"} decoding="async" />;
   const art = f.device === "laptop" ? (
     <div className="dev dev-laptop">
       <div className="dev-screen">{img}</div>
@@ -70,9 +82,10 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
     ) : (
       art
     );
-  const cls = ["fig", lead && "fig-lead", f.plate && "fig-plate", f.half && "fig-half", f.device && "fig-dev"].filter(Boolean).join(" ");
+  const cls = ["fig", "mx", lead && "fig-lead", f.plate && "fig-plate", f.half && "fig-half", f.device && "fig-dev", cut && "fig-cut"].filter(Boolean).join(" ");
   return (
-    <figure className={cls}>
+    <figure className={cls} data-frame={d.frame} data-w={d.width}>
+      <Tuner d={d} rec={rec} set={setD} />
       <div className={f.note ? "stage stage-row" : "stage"}>
         {clickable}
         {f.note && (
@@ -109,6 +122,24 @@ export function Vid({ v }: { v: Video }) {
       </div>
       {v.caption && <figcaption>{v.caption}</figcaption>}
     </figure>
+  );
+}
+
+/** One clip, or clips from the same session side by side, sharing one frame and one width. */
+export function Vids({ vids }: { vids: Video[] }) {
+  const first = vids[0];
+  const rec: Display = { frame: first?.frame ?? "hair", width: first?.width ?? "break" };
+  const [d, setD] = useDisplay(first?.video ?? "vids", rec);
+  if (!first) return null;
+  return (
+    <div className="mx vids" data-frame={d.frame} data-w={d.width}>
+      <Tuner d={d} rec={rec} set={setD} />
+      <div className={vids.length > 1 ? "vid-row" : undefined}>
+        {vids.map((v) => (
+          <Vid key={v.video} v={v} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -152,11 +183,7 @@ export function Story({ blocks }: { blocks: Block[] }) {
           ) : "heading" in g ? (
             <h3 className="story-h" key={i}>{g.heading}</h3>
           ) : "vids" in g ? (
-            <div className={g.vids.length > 1 ? "vid-row" : undefined} key={i}>
-              {g.vids.map((v) => (
-                <Vid key={v.video} v={v} />
-              ))}
-            </div>
+            <Vids key={i} vids={g.vids} />
           ) : (
             <Fig key={i} f={g} />
           ),

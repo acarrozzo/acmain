@@ -42,10 +42,10 @@
 }
 
 .dark {
-  --paper: #0b0d0b;
-  --surface: #141815;
-  --surface-2: #1b211c;
-  --surface-3: #242b26;
+  --paper: #121512;
+  --surface: #191d1a;
+  --surface-2: #202621;
+  --surface-3: #29302b;
   --ink: #eef0ec;
   --ink-soft: #c9cfc5;
   --muted: #8d938a;
@@ -564,6 +564,60 @@ a { color: inherit; }
 @media (max-width: 760px) { .lb { padding: 60px 12px 20px; } }
 @media (prefers-reduced-motion: reduce) { .lb { animation: none; } }
 @media (max-width: 760px) { .stage, .fig-lead .stage { padding: 12px; } .win-bar { height: 22px; } .win-bar i { width: 6px; height: 6px; } }
+/* ---------------- Media display: frame and width per piece ----------------
+   Every figure, clip row and working piece carries .mx with data-frame and
+   data-w. "now" is the stage and window above, untouched. The other frames
+   strip the stage, the window shell and the drawn devices, then add at most
+   one thing back. Width lets media leave the 640px column, centred on it. */
+.mx { --mcol: calc(var(--col, 640px) - 32px); --mw: 100%; --mat: color-mix(in oklab, var(--surface-2) 65%, var(--surface-3)); --lift: 0 1px 2px rgba(20, 40, 70, .10), 0 20px 44px -18px rgba(20, 40, 70, .38); }
+.dark .mx { --mat: color-mix(in oklab, var(--surface) 70%, var(--surface-2)); --lift: 0 0 0 1px rgba(255, 255, 255, .09), 0 26px 50px -20px rgba(0, 0, 0, .95); }
+.mx[data-w="break"] { --mw: max(100%, min(896px, 100vw - 48px)); }
+.mx[data-w="wide"] { --mw: max(100%, min(1152px, 100vw - 48px)); }
+.mx:not(.fig-half) { width: var(--mw); margin-left: calc((100% - var(--mw)) / 2); }
+/* Captions and the selector stay on the text column's left edge under wide media. */
+.mx > figcaption, .mx > .tune { margin-left: calc((100% - min(100%, var(--mcol))) / 2); }
+.vids { display: grid; gap: 12px; min-width: 0; }
+.vids .fig figcaption { margin-left: 0; }
+
+.mx:not([data-frame="now"]) .stage { padding: 0; border: 0; border-radius: 0; background: none; }
+.mx:not([data-frame="now"]) .win { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.mx:not([data-frame="now"]) .win-bar { display: none; }
+.mx:not([data-frame="now"]) .dev-laptop { padding: 0; }
+.mx:not([data-frame="now"]) .dev-screen { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.mx:not([data-frame="now"]) .dev-base { display: none; }
+.mx:not([data-frame="now"]) .dev-phone { width: 26%; max-width: 250px; border: 0; border-radius: clamp(12px, 4cqw, 28px); background: none; box-shadow: none; }
+@media (max-width: 700px) { .mx:not([data-frame="now"]) .dev-phone { width: 42%; } }
+
+/* Bare: a small corner, nothing else. A cutout has no rectangle to round. */
+.mx[data-frame="bare"] :is(.win, .dev-screen) { border-radius: 6px; }
+.mx[data-frame="bare"].fig-cut .win { border-radius: 0; overflow: visible; }
+.mx[data-frame="bare"] .demo { border-color: var(--line); }
+/* Hairline: one line, drawn inside the picture's edge so the picture keeps its full width. */
+.mx[data-frame="hair"] :is(.win, .dev-screen) { border-radius: 8px; }
+.mx[data-frame="hair"] :is(.win, .dev-screen, .dev-phone) { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+/* Lift: a soft shadow instead of a line; on the dark page the shadow carries a faint ring. */
+.mx[data-frame="lift"] :is(.win, .dev-screen) { border-radius: 10px; }
+.mx[data-frame="lift"] :is(.win, .dev-screen, .dev-phone) { box-shadow: var(--lift); }
+.mx[data-frame="lift"] .demo { border-color: transparent; border-radius: 10px; box-shadow: var(--lift); }
+/* Mat: one flat panel, no border, no glow. */
+.mx[data-frame="mat"] .stage { padding: clamp(12px, 4.2%, 44px); border-radius: 12px; background: var(--mat); }
+.mx[data-frame="mat"].fig-dev .stage { padding: clamp(20px, 5%, 48px) 16px; }
+.mx[data-frame="mat"].demo-fig .stage { padding: 20px; }
+.mx[data-frame="mat"] .vid-row .stage { padding: clamp(10px, 5%, 22px); }
+.mx[data-frame="mat"] :is(.win, .dev-screen) { border-radius: 6px; }
+.mx:not([data-frame="now"]) .fig-btn { border-radius: 8px; }
+
+/* TRIAL: the per-media selector (components/MediaTune.tsx). Remove with it. */
+.tune { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font: 500 9.5px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tune-g { display: inline-flex; flex-wrap: wrap; gap: 1px; }
+.tune button { all: unset; cursor: pointer; padding: 2px 5px; border-radius: 3px; }
+.tune button:hover { color: var(--ink); }
+.tune button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.tune button.rec::after { content: "\2022"; margin-left: 3px; }
+.tune button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tune-page { margin-top: 28px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.tune-page button { text-decoration: underline; text-underline-offset: 3px; }
+
 .news { list-style: none; margin: 0; padding: 0; }
 .news li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .news .v { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--surface-3); color: var(--ink-soft); margin-left: 8px; }

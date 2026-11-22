@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { Demo, DemoId } from "@/content/types";
+import { Tuner, useDisplay, type Display } from "../MediaTune";
 import "./demo.css";
 
 /** Each piece loads on its own, so a page only ships the demo it shows. */
@@ -24,8 +25,12 @@ const DEMOS: Record<DemoId, ComponentType> = {
 /** A working piece in a story, on the same stage as a figure. */
 export function DemoBlock({ d, lead }: { d: Demo; lead?: boolean }) {
   const Piece = DEMOS[d.demo];
+  /** A working piece is already a card, so it keeps the text column and gets a hairline at most. */
+  const rec: Display = { frame: d.frame ?? "hair", width: d.width ?? "col" };
+  const [show, setShow] = useDisplay(`demo:${d.demo}`, rec);
   return (
-    <figure className={lead ? "fig fig-lead demo-fig" : "fig demo-fig"}>
+    <figure className={lead ? "fig mx fig-lead demo-fig" : "fig mx demo-fig"} data-frame={show.frame} data-w={show.width}>
+      <Tuner d={show} rec={rec} set={setShow} />
       <div className="stage">
         <Piece />
       </div>
