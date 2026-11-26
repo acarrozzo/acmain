@@ -5,7 +5,6 @@
  * (planets, view, each planet's size, speed, density, rings and moons, and
  * the site's accent) is kept in localStorage so it survives a reload.
  */
-import { ACCENTS, ACCENT_KEY, DEFAULT_ACCENT } from "./accents";
 
 export type SystemPlanet = { name: string; count: number; href: string };
 export type SystemOptions = {
@@ -274,18 +273,12 @@ export function mountSolarSystem(el: HTMLElement, opts: SystemOptions): () => vo
     cfg.planets.forEach((pc) => { pc.size = +rf(1.4, 6).toFixed(1); pc.speed = +rf(0.4, 2.2).toFixed(2); pc.density = +rf(0.4, 2.6).toFixed(2); pc.moons = R() < 0.25 ? 0 : ri(1, 7); pc.rings = R() < 0.28 ? ri(1, 3) : 0; pc.ms = moonSet(ri(1, 100000)); });
     P = []; build(); P.forEach((p) => { p.a = R() * Math.PI * 2; }); syncAll(); persist();
   });
-  // ---- color ----
-  const sw = h("div", { class: "h-sw" }, [h("b", {}, ["Color"])]), swb: Record<string, HTMLElement> = {}, swn = h("span", { class: "h-nm" });
-  function setAccent(a: string) { root.setAttribute("data-a", a); try { localStorage.setItem(ACCENT_KEY, a); } catch {} swn.textContent = a; for (const k in swb) swb[k].setAttribute("aria-pressed", k === a ? "true" : "false"); colors(); }
-  ACCENTS.forEach((a) => { const b = h("button", { type: "button", "aria-label": a[0], title: a[0], style: "--c:" + a[1] }); b.addEventListener("click", () => setAccent(a[0])); swb[a[0]] = b; sw.appendChild(b); });
-  sw.appendChild(swn);
-  const rs = h("button", { type: "button", class: "h-rs" }, ["reset"]); rs.addEventListener("click", () => { cfg = defaults(); sel = 0; build(); syncAll(); setAccent(DEFAULT_ACCENT); try { localStorage.removeItem(KEY); } catch {} });
-  sw.appendChild(rs); tune.appendChild(sw);
-  let acc = DEFAULT_ACCENT; try { acc = localStorage.getItem(ACCENT_KEY) || DEFAULT_ACCENT; } catch {}
-  if (!ACCENTS.some((a) => a[0] === acc)) acc = DEFAULT_ACCENT;
-  syncTabs(); syncMoons(); setAccent(acc);
-  function syncSw() { const light = !root.classList.contains("dark"); ACCENTS.forEach((a) => swb[a[0]].style.setProperty("--c", light ? a[2] : a[1])); }
-  syncSw(); const mo = new MutationObserver(syncSw); mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  // ---- reset: the system back to its defaults. Themes have their own reset, in the header's theme menu. ----
+  const rs = h("button", { type: "button", class: "h-rs", title: "Reset the system" }, ["reset"]); rs.addEventListener("click", () => { cfg = defaults(); sel = 0; build(); syncAll(); try { localStorage.removeItem(KEY); } catch {} });
+  tune.appendChild(h("div", { class: "h-tf" }, [rs]));
+  syncTabs(); syncMoons();
+  /** Re-read the colours whenever the theme changes, whoever changed it. */
+  const mo = new MutationObserver(colors); mo.observe(root, { attributes: true, attributeFilter: ["class", "data-t"] });
 
   return () => { alive = false; cancelAnimationFrame(raf); mo.disconnect(); document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); document.body.style.overflow = ""; el.classList.remove("h-live"); toy.remove(); tune.remove(); };
 }

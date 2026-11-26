@@ -66,6 +66,21 @@ export function projectsInCategory(category: Category): Project[] {
     .sort(bySlugOrder(category.featured));
 }
 
+/**
+ * A category's projects the way its list draws them: each piece of work with
+ * the projects it names in `related` set under it, then the notes.
+ */
+export function groupedInCategory(category: Category): { work: { project: Project; kids: Project[] }[]; notes: Project[] } {
+  const mine = projectsInCategory(category);
+  const kidSlugs = new Set(mine.flatMap((p) => p.related ?? []));
+  const tops = mine.filter((p) => !kidSlugs.has(p.slug));
+  const kidsOf = (p: Project) => (p.related ?? []).map((s) => mine.find((x) => x.slug === s)).filter((x): x is Project => Boolean(x));
+  return {
+    work: tops.filter((p) => p.group !== "notes").map((project) => ({ project, kids: kidsOf(project) })),
+    notes: tops.filter((p) => p.group === "notes"),
+  };
+}
+
 /** Projects from other categories that a category page also shows. */
 export function alsoInCategory(category: Category): Project[] {
   return (category.also ?? [])

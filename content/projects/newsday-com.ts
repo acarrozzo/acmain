@@ -7,6 +7,12 @@ export const newsdayCom: Project = {
   kind: "News site",
   status: "live",
   started: 2011,
+  ended: 2023,
+  facts: [
+    { label: "Role", value: "Lead UI designer, then Director of UX & Design" },
+    { label: "Time", value: "2011 to April 2023" },
+    { label: "Team", value: "Three designers, as Director" },
+  ],
   line: "Three redesigns of one of the biggest regional news sites in the country, and the module system behind the last one.",
   hero: "/img/p/newsday-com.webp",
   tags: ["Redesign", "Module system", "A/B"],

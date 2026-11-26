@@ -6,6 +6,7 @@ export const productBuildersPodcast: Project = {
   short: "Podcast guest",
   category: "design",
   kind: "Podcast",
+  group: "notes",
   status: "live",
   line: "A guest spot on the Product Builders podcast about moving from print to digital design.",
   hero: "/img/p/podcast.webp",

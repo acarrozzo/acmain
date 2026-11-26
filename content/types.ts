@@ -76,6 +76,8 @@ export type Figure = {
   /** Frame and width for this figure. Left out, the page picks by the kind of media. */
   frame?: Frame;
   width?: Width;
+  /** A link at the end of the caption, to the page that tells this picture's story. */
+  to?: Link;
 };
 
 /** A self-hosted or hotlinked clip inside a story, with the same stage as a figure. */
@@ -135,6 +137,8 @@ export type Project = {
   hero?: string;
   /** Slugs of projects that belong under this one, shown as rows on its page (a product's case studies). */
   related?: string[];
+  /** Where the project sits in its category's list. Left out, it is work; "notes" puts it in the Notes group. */
+  group?: "notes";
   /** Extra images for the project page's screenshot strip. */
   gallery?: string[];
   /** Named screenshots that do not exist yet; shown as typographic tiles. */

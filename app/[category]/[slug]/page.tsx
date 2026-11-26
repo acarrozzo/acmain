@@ -4,10 +4,10 @@ import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { EntryList } from "@/components/Entries";
 import { Preview } from "@/components/home/Preview";
-import { CompactRows } from "@/components/home/Sections";
+import { CompactRows, Rows } from "@/components/home/Sections";
 import { Fig, Gallery, Story, Vids } from "@/components/Story";
 import { MediaPicks } from "@/components/MediaTune";
-import { isDemo, isFigure, isVideo, type Video } from "@/content/types";
+import { isDemo, isFigure, isHeading, isVideo, type Video } from "@/content/types";
 import { DemoBlock } from "@/components/demos";
 import {
   entriesOf,
@@ -72,6 +72,10 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (inline && !lead && !leadDemo) for (const b of body) { if (isVideo(b)) leadVids.push(b); else break; }
   const blocks = lead || leadDemo ? body.slice(1) : body.slice(leadVids.length);
   const figures = body.filter(isFigure);
+  /** A product that names its case studies shows them between its opening text and its tour, so the body splits at its first heading. */
+  const cut = related.length > 0 ? blocks.findIndex(isHeading) : -1;
+  const opening = cut > 0 ? blocks.slice(0, cut) : blocks;
+  const tour = cut > 0 ? blocks.slice(cut) : [];
 
   const facts: { k: string; v: React.ReactNode }[] = [
     { k: "Status", v: STATUS_LABEL[p.status] },
@@ -112,10 +116,21 @@ export default async function ProjectPage({ params }: { params: Params }) {
             ) : null}
           </div>
 
-          {blocks && blocks.length > 0 && (
+          {opening.length > 0 && (
             <section className="h-sec">
               <div className="h-sh"><h2>{p.category === "games" ? "About this game" : "About"}</h2></div>
-              <div className="h-body"><Story blocks={blocks} /></div>
+              <div className="h-body"><Story blocks={opening} /></div>
+            </section>
+          )}
+          {cut > 0 && (
+            <section className="h-sec">
+              <div className="h-sh"><h2>Case studies</h2><span className="h-cnt"><span>{related.length}</span></span></div>
+              <Rows list={related} cat={w} />
+            </section>
+          )}
+          {tour.length > 0 && (
+            <section className="h-sec">
+              <div className="h-body"><Story blocks={tour} /></div>
             </section>
           )}
         </Gallery>
@@ -141,7 +156,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           </section>
         )}
 
-        {related.length > 0 && (
+        {related.length > 0 && cut <= 0 && (
           <section className="h-sec">
             <div className="h-sh"><h2>Case studies</h2><span className="h-cnt"><span>{related.length}</span></span></div>
             <CompactRows list={related} cat={w} />

@@ -104,7 +104,12 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
           </div>
         )}
       </div>
-      {f.caption && <figcaption>{f.caption}</figcaption>}
+      {(f.caption || f.to) && (
+        <figcaption>
+          {f.caption}
+          {f.to && <>{" "}<a className="fig-to" href={f.to.href}>{f.to.label} →</a></>}
+        </figcaption>
+      )}
     </figure>
   );
 }

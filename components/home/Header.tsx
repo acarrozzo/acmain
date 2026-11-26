@@ -1,19 +1,16 @@
 "use client";
 
 import { CommandPalette } from "@/components/CommandPalette";
+import { ThemeMenu } from "@/components/ThemeMenu";
+import { flipMode } from "@/lib/themes";
 import type { PaletteItem } from "@/lib/nav";
 
 export type HeaderLink = { label: string; href: string };
 
 /** Flip the theme with a blurred circle that grows from the button, like paulstamatiou.com. */
 function flipTheme(btn: HTMLElement | null) {
-  const root = document.documentElement;
-  const next = root.classList.contains("dark") ? "light" : "dark";
-  const apply = () => {
-    root.classList.toggle("dark", next === "dark");
-    root.dataset.theme = next;
-    try { localStorage.setItem("ac-theme", next); } catch {}
-  };
+  /** The other mode, in the visitor's pick for it (chosen from the caret beside ☾, or by typing "theme" in ⌘K). */
+  const apply = flipMode;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
   if (!d.startViewTransition || reduced || !btn) { apply(); return; }
@@ -36,7 +33,10 @@ export function Header({ name, links, palette }: { name: string; links: HeaderLi
         ))}
         <span className="h-ctl">
           <CommandPalette items={palette} />
-          <button type="button" aria-label="Toggle light or dark" onClick={(e) => flipTheme(e.currentTarget)}>☾</button>
+          <span className="h-split">
+            <button type="button" aria-label="Toggle light or dark" title="Flip light and dark" onClick={(e) => flipTheme(e.currentTarget)}>☾</button>
+            <ThemeMenu />
+          </span>
         </span>
       </nav>
     </header>

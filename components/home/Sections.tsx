@@ -1,5 +1,7 @@
+import { Fragment } from "react";
 import { home, type SectionLayout } from "@/content/home";
-import { categoryById, categoryPath, projectBySlug, projectPath, projectsInCategory, type Category, type Project } from "@/lib/content";
+import { isDemo } from "@/content/types";
+import { categoryById, categoryPath, groupedInCategory, projectBySlug, projectPath, projectsInCategory, type Category, type Project } from "@/lib/content";
 import { LayoutSwitch } from "./LayoutSwitch";
 
 function initials(p: Project) {
@@ -22,10 +24,14 @@ function Thumb({ p, cat, cls = "h-th" }: { p: Project; cat: Category; cls?: stri
 function Tx({ p }: { p: Project }) {
   return (
     <a className="h-tx" href={projectPath(p)}>
-      <b>{p.name}</b>
+      <b>{p.name}{hasDemo(p) && <em className="h-try">Try it</em>}</b>
       <span>{p.line}</span>
     </a>
   );
+}
+/** A project whose page has a working piece on it. */
+function hasDemo(p: Project) {
+  return (p.body ?? []).some(isDemo);
 }
 /** A text link that previews on hover and opens the preview on click when the project has an image. */
 function PLink({ p, cat, children }: { p: Project; cat: Category; children: React.ReactNode }) {
@@ -50,6 +56,33 @@ export function Rows({ list, cat, big = false }: { list: Project[]; cat: Categor
   );
 }
 
+/**
+ * A category's list, grouped: each piece of work, the projects it names as
+ * related indented under it, then the notes under a small label. `part` draws
+ * one half only; `skip` leaves out a project that is already shown above.
+ */
+export function GroupedRows({ cat, big = false, part = "all", skip }: { cat: Category; big?: boolean; part?: "all" | "work" | "notes"; skip?: string }) {
+  const g = groupedInCategory(cat);
+  const row = (p: Project, cls = "") => (
+    <div key={p.slug} className={`h-row${cls}`}>
+      <Thumb p={p} cat={cat} />
+      <Tx p={p} />
+    </div>
+  );
+  return (
+    <div className="h-rows">
+      {part !== "notes" && g.work.map(({ project, kids }) => (
+        <Fragment key={project.slug}>
+          {project.slug !== skip && row(project, big ? " h-big" : "")}
+          {kids.filter((k) => k.slug !== skip).map((k) => row(k, " h-kid"))}
+        </Fragment>
+      ))}
+      {part === "all" && g.notes.length > 0 && <div className="h-sub">Notes</div>}
+      {part !== "work" && g.notes.filter((n) => n.slug !== skip).map((n) => row(n))}
+    </div>
+  );
+}
+
 /** Name and line in one row, previewing on hover. For "also here" lists and siblings. */
 export function CompactRows({ list, cat }: { list: Project[]; cat: Category }) {
   return (
@@ -64,8 +97,8 @@ export function CompactRows({ list, cat }: { list: Project[]; cat: Category }) {
 }
 
 function Layout({ layout, cat, list, start }: { layout: SectionLayout; cat: Category; list: Project[]; start: number }) {
-  if (layout === "list") return <Rows list={list} cat={cat} />;
-  if (layout === "big") return <Rows list={list} cat={cat} big />;
+  if (layout === "list") return <GroupedRows cat={cat} />;
+  if (layout === "big") return <GroupedRows cat={cat} big />;
   if (layout === "compact")
     return (
       <div className="h-rows">
@@ -99,7 +132,6 @@ function Layout({ layout, cat, list, start }: { layout: SectionLayout; cat: Cate
   // lead: the chosen piece at full width, then the rest as rows
   const leadCfg = home.leads[cat.id];
   const lead = (leadCfg && projectBySlug(leadCfg.project)) || list.find((p) => p.hero) || list[0];
-  const rest = list.filter((p) => p.slug !== lead.slug);
   const img = lead.hero ?? cat.hero;
   return (
     <div>
@@ -117,7 +149,7 @@ function Layout({ layout, cat, list, start }: { layout: SectionLayout; cat: Cate
           <span>{lead.line}</span>
         </div>
       </div>
-      <Rows list={rest} cat={cat} />
+      <GroupedRows cat={cat} skip={lead.slug} />
     </div>
   );
 }

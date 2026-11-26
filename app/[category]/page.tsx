@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { Preview } from "@/components/home/Preview";
-import { CompactRows, Rows } from "@/components/home/Sections";
+import { CompactRows, GroupedRows } from "@/components/home/Sections";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
-import { alsoInCategory, projectsInCategory, categoryBySlug, categories } from "@/lib/content";
+import { alsoInCategory, groupedInCategory, projectsInCategory, categoryBySlug, categories } from "@/lib/content";
 
 type Params = Promise<{ category: string }>;
 
@@ -28,6 +28,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
   if (!w) notFound();
   const mine = projectsInCategory(w);
   const also = alsoInCategory(w);
+  /** A category with notes splits its list in two: the work, then the notes. */
+  const notes = groupedInCategory(w).notes;
 
   return (
     <>
@@ -41,9 +43,16 @@ export default async function CategoryPage({ params }: { params: Params }) {
         )}
 
         <section className="h-sec">
-          <div className="h-sh"><h2>{w.name}</h2><span className="h-cnt"><span>{mine.length}</span></span></div>
-          <Rows list={mine} cat={w} />
+          <div className="h-sh"><h2>{notes.length > 0 ? "Work" : w.name}</h2><span className="h-cnt"><span>{mine.length - notes.length}</span></span></div>
+          <GroupedRows cat={w} part="work" />
         </section>
+
+        {notes.length > 0 && (
+          <section className="h-sec">
+            <div className="h-sh"><h2>Notes</h2><span className="h-cnt"><span>{notes.length}</span></span></div>
+            <GroupedRows cat={w} part="notes" />
+          </section>
+        )}
 
         {also.length > 0 && (
           <section className="h-sec">

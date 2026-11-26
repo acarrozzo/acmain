@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { SystemBlock } from "@/components/home/Blocks";
-import { ACCENTS } from "@/lib/accents";
+import { THEMES } from "@/lib/themes";
 
 export const metadata: Metadata = {
   title: "System",
@@ -17,13 +17,13 @@ export default function SystemPage() {
       <main className="home h-top">
         <SystemBlock />
         <section className="h-sys">
-          <div className="h-sh"><span className="h-k">Accents</span></div>
+          <div className="h-sh"><span className="h-k">Themes</span></div>
           <div className="h-sysg">
-            {ACCENTS.map(([name, dark, light]) => (
-              <div key={name}>
-                <span className="h-k">{name}</span>
-                <div className="h-swl"><i style={{ background: dark }} title={`${name}, dark`} /><i style={{ background: light }} title={`${name}, light`} /></div>
-                <p>{dark} on dark · {light} on light</p>
+            {THEMES.map((t) => (
+              <div key={t.id}>
+                <span className="h-k">{t.name} · {t.mode}</span>
+                <div className="h-swl">{[t.c.paper, t.c.surface2, t.c.ink, t.c.accent].map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</div>
+                <p>{t.blurb}</p>
               </div>
             ))}
           </div>

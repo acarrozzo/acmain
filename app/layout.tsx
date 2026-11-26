@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, JetBrains_Mono } from "next/font/google";
 import { ThemeScript } from "@/components/ThemeScript";
-import { accentCss } from "@/lib/accents";
+import { themeCss } from "@/lib/themes";
 import { site } from "@/content/site";
 import "./globals.css";
 import "./home.css";
@@ -50,7 +50,7 @@ export default function RootLayout({
     >
       <head>
         <ThemeScript />
-        <style dangerouslySetInnerHTML={{ __html: accentCss() }} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
       </head>
       <body className="antialiased">{children}</body>
     </html>

@@ -6,7 +6,7 @@
 /* ---------------------------------------------------------------
    Design tokens — the single source of truth.
    One accent per theme: newsprint ink-blue on near-white in light,
-   luminous aurora green on forest black in dark. Everything else is
+   sky blue on a midnight blue-gray in dark. Everything else is
    derived, so one swap retints the theme.
    --------------------------------------------------------------- */
 :root {
@@ -42,21 +42,21 @@
 }
 
 .dark {
-  --paper: #121512;
-  --surface: #191d1a;
-  --surface-2: #202621;
-  --surface-3: #29302b;
-  --ink: #eef0ec;
-  --ink-soft: #c9cfc5;
-  --muted: #8d938a;
-  --line: rgba(238, 240, 236, 0.10);
-  --line-strong: rgba(238, 240, 236, 0.22);
---rule: rgba(238, 240, 236, 0.34);
-  --accent: #63c99a;
-  --accent-hi: #9cebc2;
-  --accent-ink: #0b0d0b;
-  --accent-soft: rgba(99, 201, 154, 0.14);
-  --glow: rgba(99, 201, 154, 0.35);
+  --paper: #0f131a;
+  --surface: #161b23;
+  --surface-2: #1d232d;
+  --surface-3: #262d39;
+  --ink: #eceff3;
+  --ink-soft: #c6ccd4;
+  --muted: #8b929c;
+  --line: rgba(236, 239, 243, 0.10);
+  --line-strong: rgba(236, 239, 243, 0.22);
+  --rule: rgba(236, 239, 243, 0.34);
+  --accent: #7cc4f5;
+  --accent-hi: #b0dbf9;
+  --accent-ink: #0b0e12;
+  --accent-soft: rgba(124, 196, 245, 0.14);
+  --glow: rgba(124, 196, 245, 0.35);
   --shade: rgba(0, 0, 0, 0.55);
   --orb-hi: rgba(255, 255, 255, 0.14);
   --nebula-a: color-mix(in oklab, var(--accent) 30%, transparent);
@@ -300,6 +300,28 @@ a { color: inherit; }
 .pal li a.on, .pal li a:hover { background: var(--surface-2); }
 .pal li a span.g { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pal .empty { padding: 16px; color: var(--muted); font-size: 14px; }
+.pal li a .pal-lb { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.pal .sw { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line-strong) inset; }
+/* ---------------- Theme menu: the caret beside ☾ ----------------
+   A Dark group and a Light group of specimen tiles: "Aa" in each theme's ink on its paper, underlined in its accent.
+   Hover a tile to preview it on the whole page, click to keep it as that mode's pick. */
+.tm { position: absolute; z-index: 70; box-sizing: border-box; display: grid; gap: 10px; padding: 11px 14px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 24px 48px -16px rgba(0,0,0,.55); font: 400 11px/1.4 var(--font-mono); color: var(--muted); }
+.tm-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.tm-sec { display: grid; gap: 6px; }
+.tm-lbl { font-weight: 500; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.tm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tm-tile { display: grid; align-content: space-between; height: 64px; min-width: 0; padding: 7px 9px 6px; border: 0; border-radius: 7px; cursor: pointer; text-align: left; box-shadow: 0 0 0 1px var(--line-strong); transition: transform .12s; }
+.tm-tile:hover { transform: translateY(-1px); }
+.tm-tile b { justify-self: start; font: 450 20px/1 var(--font-display); text-decoration: underline 2px; text-underline-offset: 4px; }
+.tm-tile span { font: 400 9px/1.15 var(--font-mono); overflow-wrap: anywhere; }
+.tm-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+.tm button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tm-reset { padding: 2px 0; border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tm-reset:hover:not(:disabled) { color: var(--ink); }
+.tm-reset:disabled { cursor: default; text-decoration: none; opacity: .5; }
+.tm-ft { margin: 0; padding-top: 8px; border-top: 1px dashed var(--line); font: 400 13px/1.4 var(--font-display); color: var(--ink-soft); }
+.tm-ft strong { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .tm-tile { transition: none; } .tm-tile:hover { transform: none; } }
 
 /* ---------------- Section heads ----------------
    The broadsheet rule above a section is a single hairline in --rule,
@@ -508,6 +530,8 @@ a { color: inherit; }
 .story-h { margin: 14px 0 -14px; max-width: 66ch; font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.3; letter-spacing: -0.005em; color: var(--ink); text-wrap: balance; }
 .fig { margin: 0; display: grid; gap: 12px; }
 .fig figcaption { font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 66ch; text-wrap: pretty; }
+.fig figcaption .fig-to { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; white-space: nowrap; }
+.fig figcaption .fig-to:hover { text-decoration-color: var(--accent); }
 /* The stage: a panel in the page's own family with a faint blue glow behind the window */
 .stage { --glow: rgba(59, 120, 194, .16); --stage: color-mix(in oklab, var(--surface-2) 88%, #6a8fc0); padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: radial-gradient(90% 70% at 50% 40%, var(--glow), transparent 70%), var(--stage); }
 .fig-lead .stage { padding: 32px; }
@@ -587,6 +611,10 @@ a { color: inherit; }
 .mx:not([data-frame="now"]) .dev-base { display: none; }
 .mx:not([data-frame="now"]) .dev-phone { width: 26%; max-width: 250px; border: 0; border-radius: clamp(12px, 4cqw, 28px); background: none; box-shadow: none; }
 @media (max-width: 700px) { .mx:not([data-frame="now"]) .dev-phone { width: 42%; } }
+/* Three phones in a row share the width. */
+.dev-phones:has(.dev-phone:nth-child(3)) { gap: 4%; }
+.dev-phones:has(.dev-phone:nth-child(3)) .dev-phone { width: 29%; }
+@media (max-width: 700px) { .dev-phones:has(.dev-phone:nth-child(3)) { gap: 3%; } .dev-phones:has(.dev-phone:nth-child(3)) .dev-phone { width: 31%; } }
 
 /* Bare: a small corner, nothing else. A cutout has no rectangle to round. */
 .mx[data-frame="bare"] :is(.win, .dev-screen) { border-radius: 6px; }

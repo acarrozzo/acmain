@@ -38,8 +38,8 @@ export const enhancePrompt: Project = {
     "Undo needed a toast, and the design system didn't have one. I designed it in the Figma library, matched to the structure of MNTN's core components, and it shipped with the Enhance work. Enhance prompt went live on November 3, 2026.",
     {
       image: "/img/qfai/enhance-shipped.webp",
-      alt: "A QuickFrame AI page titled Create Custom Ad. The prompt box holds a full paragraph describing a hiking boot ad. Under it is an Enhance prompt button, and at the top right a toast reads Prompt enhanced, review it, add details, then generate, with an Undo button.",
-      caption: "What shipped: the rewrite lands in the prompt box, and the toast offers Undo. Rebuilt in Figma from the shipped code; the page around the prompt is simplified.",
+      alt: "The Text to Video tool page in QuickFrame AI. The prompt box holds a full paragraph describing a hiking boot ad. Under it is an Enhance prompt button, and at the top right a toast reads Prompt enhanced, review it, add details, then generate, with an Undo button.",
+      caption: "What shipped: the rewrite lands in the prompt box, and the toast offers Undo. Rebuilt in Figma from the shipped code.",
     },
   ],
   entries: [

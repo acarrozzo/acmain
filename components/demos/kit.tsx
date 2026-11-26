@@ -44,12 +44,12 @@ export function useReducedMotion(): boolean {
   return reduce;
 }
 
-/** A number that changes whenever the theme or accent changes, so canvas pieces can redraw in the new colors. */
+/** A number that changes whenever the theme changes, so canvas pieces can redraw in the new colors. */
 export function useThemeVersion(): number {
   const [v, setV] = useState(0);
   useEffect(() => {
     const mo = new MutationObserver(() => setV((x) => x + 1));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-a", "data-theme"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-t", "data-theme"] });
     return () => mo.disconnect();
   }, []);
   return v;

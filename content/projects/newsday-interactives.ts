@@ -11,7 +11,7 @@ export const newsdayInteractives: Project = {
   hero: "/img/p/newsday-interactives.webp",
   tags: ["Investigative", "Emmy", "Video"],
   body: [
-    "The bread and butter of my Newsday years: custom interactives for the stories that deserved extra flare. Two of them won New York Emmys.",
+    "The bread and butter of my Newsday years: custom interactives for the stories that deserved extra flair. Two of them won New York Emmys.",
     { heading: "The Fighter & The Father" },
     "A dual-video documentary about MMA champion Chris Weidman. Two feeds of one story run on one clock, and you swap between them whenever you like without losing your place. That one behavior was the whole idea, and it won a New York Emmy in 2017.",
     {

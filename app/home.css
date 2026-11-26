@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------
    The home page. One 640px column in Fraunces, mono for labels, the
    name and nav in one row, the solar system beside the H1. Tokens come from
-   globals.css; the accent is chosen in the system (data-a on <html>).
+   globals.css; themes from lib/themes.ts override them (data-t on <html>).
    --------------------------------------------------------------- */
 .home { --col: 640px; --fs: 16px; position: relative; z-index: 1; max-width: var(--col); margin-inline: auto; padding: 44px 16px 72px; font-family: var(--font-display); font-size: var(--fs); line-height: 1.55; color: var(--ink); }
 .home a { color: inherit; text-decoration: none; }
@@ -25,6 +25,14 @@
 .h-hd nav .h-ctl { display: inline-flex; gap: 6px; }
 .h-hd nav .h-ctl button { border: 1px solid var(--line); padding: 2px 6px; font-size: 10.5px; border-radius: 3px; font-family: inherit; color: inherit; background: none; cursor: pointer; line-height: inherit; }
 .h-hd nav .h-ctl button:hover { color: var(--ink); border-color: var(--line-strong); }
+/* ☾ and the caret share one outline: ☾ flips between the two picks, the caret opens the theme menu. */
+.h-hd nav .h-ctl .h-split { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 3px; }
+.h-hd nav .h-ctl .h-split:hover { border-color: var(--line-strong); }
+.h-hd nav .h-ctl .h-split button { border: 0; border-radius: 0; }
+.h-hd nav .h-ctl .h-split .h-caret { display: grid; place-items: center; padding: 0 5px; border-left: 1px solid var(--line); }
+.h-hd nav .h-ctl .h-caret svg { width: 8px; height: 5px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.h-hd nav .h-ctl .h-caret[aria-expanded="true"] { color: var(--ink); }
+.h-hd nav .h-ctl .h-caret[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (max-width: 559px) { .h-hd nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; padding-top: 8px; } }
 
 /* ---- hero ---- */
@@ -67,8 +75,8 @@
 .h-tune[hidden] { display: none; }
 @media (max-width: 480px) { .h-tune { grid-template-columns: 1fr; } }
 .h-tune .h-tabs { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.h-tune .h-tabs b, .h-tune label b, .h-tune .h-sw b { font-weight: 500; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
-.h-tune .h-tabs b, .h-tune .h-sw b { margin-right: 6px; }
+.h-tune .h-tabs b, .h-tune label b { font-weight: 500; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
+.h-tune .h-tabs b { margin-right: 6px; }
 .h-tune .h-tabs button { font: 500 10.5px var(--font-mono); background: transparent; color: var(--muted); border: 1px solid transparent; padding: 3px 7px; border-radius: 3px; cursor: pointer; letter-spacing: .04em; }
 .h-tune .h-tabs button:hover { border-color: var(--line-strong); }
 .h-tune .h-tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--line-strong); }
@@ -84,12 +92,9 @@
 .h-tune input[type="range"]::-moz-range-track { height: 1px; background: var(--line-strong); }
 .h-tune input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); margin-top: -4px; border: 0; }
 .h-tune input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); border: 0; }
-.h-tune .h-sw { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--line); }
-.h-tune .h-sw button { width: 16px; height: 16px; border-radius: 50%; border: 1px solid transparent; padding: 0; cursor: pointer; background: var(--c); box-shadow: 0 0 0 1px var(--line-strong) inset; }
-.h-tune .h-sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper) inset, 0 0 0 1px var(--ink); }
-.h-tune .h-sw .h-nm { margin-left: 4px; color: var(--ink); }
-.h-tune .h-sw .h-rs { margin-left: auto; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; width: auto; height: auto; box-shadow: none; border-radius: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
-.h-tune .h-sw .h-rs:hover { color: var(--ink); }
+.h-tune .h-tf { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.h-tune .h-tf .h-rs { margin-left: auto; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; width: auto; height: auto; box-shadow: none; border-radius: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
+.h-tune .h-tf .h-rs:hover { color: var(--ink); }
 
 /* ---- sections ---- */
 .h-sec { margin-top: 44px; }
@@ -113,6 +118,9 @@
 .home .h-tx span { color: var(--muted); font-size: calc(var(--fs) - 1px); display: block; }
 .home .h-row.h-big { grid-template-columns: 112px 1fr; gap: 18px; padding-block: 12px; }
 .home .h-row.h-big .h-th { aspect-ratio: 3 / 2; border-color: var(--line-strong); }
+.home .h-row.h-kid { margin-left: 28px; grid-template-columns: 44px 1fr; gap: 12px; padding-block: 8px; }
+.home .h-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 22px 0 8px; border-top: 1px solid var(--line); }
+.home .h-try { font: 500 9.5px var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-left: 8px; white-space: nowrap; vertical-align: 1px; }
 .home .h-row.h-cmp { grid-template-columns: 1fr; padding-block: 7px; }
 .home .h-row.h-cmp a { display: block; }
 .home .h-row.h-cmp b { font-weight: 500; }
