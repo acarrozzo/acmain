@@ -11,17 +11,18 @@ export const newsdayInteractives: Project = {
   hero: "/img/p/newsday-interactives.webp",
   tags: ["Investigative", "Emmy", "Video"],
   body: [
-    "The bread and butter of my Newsday years: custom interactives for the stories that deserved extra flair. Two of them won New York Emmys.",
-    { heading: "The Fighter & The Father" },
-    "A dual-video documentary about MMA champion Chris Weidman. Two feeds of one story run on one clock, and you swap between them whenever you like without losing your place. That one behavior was the whole idea, and it won a New York Emmy in 2017.",
     {
       demo: "two-feeds",
       caption: "Two stand-in feeds on one clock. Swap whenever you like and the time holds. The original video belongs to Newsday.",
     },
+    { heading: "The Fighter & The Father" },
+    "Two videos of one story play on a single audio track. You can swap between them at any point and the sound never breaks. It's a documentary about MMA champion Chris Weidman, and I designed and coded the player's front end. The project content was created with the sports editors and the multimedia department. It won a New York Emmy in 2017.",
     { heading: "Long Island Divided" },
-    "A three-year investigation into housing discrimination. Undercover testers of different races were sent to the same real estate agents, and the story lays out, on camera, how differently they were treated. It's told with video, maps and the testers' own recordings, and it won a second New York Emmy.",
+    "A three-year investigation into housing discrimination. Undercover testers of different races were sent to the same real estate agents, and the story shows on camera how differently they were treated. It's told with video, maps and the testers' own recordings. I was responsible for building out most of the dynamic data displays and unique interactives and visuals for the project. It won a second New York Emmy.",
+    { heading: "Pathway to Power" },
+    "An investigation into Long Island corruption that was years in the making. I was responsible for the interface, the chapter navigation, and the graphics for both the article and the video. These are the stories journalists live for, and it was satisfying to be part of the team that made it come together.",
     { heading: "And the rest" },
-    "Pathway to Power, a years-in-the-making investigation into Long Island corruption, got a chapter-select interface, video and graphics that I designed and coded. Also: Life After Football, MS-13 Killing Fields, Long Island at the Crossroads, Zombie Homes, an investigation into Nassau's tax system, a marathon tracker, and a pizza smackdown, because sometimes the news is pizza.",
+    "Custom pieces like these were the bread and butter of my Newsday years, for stories that needed more than the article template. I designed and coded the front end for Life After Football, MS-13 Killing Fields, Long Island at the Crossroads, Zombie Homes, an investigation into Nassau's tax system, a marathon tracker and a pizza smackdown competition.",
   ],
   links: [
     { label: "Long Island Divided", href: "https://projects.newsday.com/long-island/real-estate-agents-investigation/" },

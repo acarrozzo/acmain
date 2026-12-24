@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
+import { A } from "@/components/A";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function ArchivePage() {
         <h1 className="h-page-h1">The original site, kept exactly as it was.</h1>
         <p className="h-intro">acarrozzo.com began in the 90s as a place for me and my friends to share hilarious Photoshop stuff. It grew into a portfolio and stayed one for twenty years. It is archived here, unedited, as a stable comparison to life before the machines came along and made us all superheroes.</p>
         <p className="h-intro">Nothing gets deleted around here. It gets archived.</p>
-        <div className="h-btns"><a className="h-pri" href={site.archiveUrl}>{site.archiveLabel}</a></div>
+        <div className="h-btns"><A className="h-pri" href={site.archiveUrl}>{site.archiveLabel}</A></div>
         <section className="h-sec">
           <div className="h-sh"><h2>What&apos;s in there</h2></div>
           <div className="h-what">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { Frame, Width } from "@/content/types";
 
 /**
@@ -10,8 +10,9 @@ import type { Frame, Width } from "@/content/types";
  * picks are settled they move into `frame` / `width` on the content, and this
  * file, the <Tuner> and <MediaPicks> call sites and the `.tune` rules go.
  *
- * The selector shows in development only. The recommended display applies
- * everywhere, including a production build.
+ * The selector shows in development only, and only after the corner button
+ * is pressed. The recommended display applies everywhere, including a
+ * production build.
  */
 export const TUNE = process.env.NODE_ENV !== "production";
 
@@ -98,9 +99,29 @@ export function useDisplay(id: string, rec: Display): [Display, (next: Partial<D
   return [d, set];
 }
 
+/**
+ * Whether the selectors are showing. They start closed on every page load, so
+ * a page first appears the way a visitor will see it; the small button that
+ * <MediaPicks> draws in the corner opens them. Picks apply either way.
+ */
+let showing = false;
+const watchers = new Set<() => void>();
+const watch = (fn: () => void) => {
+  watchers.add(fn);
+  return () => {
+    watchers.delete(fn);
+  };
+};
+const setShowing = (v: boolean) => {
+  showing = v;
+  watchers.forEach((fn) => fn());
+};
+const useShowing = () => useSyncExternalStore(watch, () => showing, () => false);
+
 /** The selector itself: frame and width, the recommendation marked with a dot. */
 export function Tuner({ d, rec, set }: { d: Display; rec: Display; set: (next: Partial<Display>) => void }) {
-  if (!TUNE) return null;
+  const on = useShowing();
+  if (!TUNE || !on) return null;
   return (
     <div className="tune" role="group" aria-label="Display options for this media (trial)">
       <span className="tune-g">
@@ -121,8 +142,13 @@ export function Tuner({ d, rec, set }: { d: Display; rec: Display; set: (next: P
   );
 }
 
-/** One line under the story: copy this page's picks as JSON, or go back to the recommendations. */
+/**
+ * The corner button that opens and closes the selectors, and, while they are
+ * open, one line under the story: copy this page's picks as JSON, or go back
+ * to the recommendations.
+ */
 export function MediaPicks() {
+  const on = useShowing();
   const [said, setSaid] = useState("");
   if (!TUNE) return null;
 
@@ -148,13 +174,31 @@ export function MediaPicks() {
   };
 
   return (
-    <div className="tune tune-page" role="group" aria-label="Display picks on this page (trial)">
-      <span>Display trial · a dot marks my recommendation</span>
-      <span className="tune-g">
-        <button type="button" onClick={copy}>Copy this page&rsquo;s picks</button>
-        <button type="button" onClick={reset}>Reset page</button>
-      </span>
-      <span aria-live="polite">{said}</span>
-    </div>
+    <>
+      <button
+        type="button"
+        className="tune-toggle"
+        aria-pressed={on}
+        aria-label={on ? "Hide the media display options" : "Show the media display options"}
+        title="Media display options · development only"
+        onClick={() => setShowing(!on)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 4.5h12M2 11.5h12" />
+          <circle cx="6" cy="4.5" r="1.8" />
+          <circle cx="10" cy="11.5" r="1.8" />
+        </svg>
+      </button>
+      {on && (
+        <div className="tune tune-page" role="group" aria-label="Display picks on this page (trial)">
+          <span>Display trial · a dot marks my recommendation</span>
+          <span className="tune-g">
+            <button type="button" onClick={copy}>Copy this page&rsquo;s picks</button>
+            <button type="button" onClick={reset}>Reset page</button>
+          </span>
+          <span aria-live="polite">{said}</span>
+        </div>
+      )}
+    </>
   );
 }

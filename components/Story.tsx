@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isAside, isDemo, isFigure, isHeading, isVideo, type Aside, type Block, type Demo, type Figure, type Heading, type Video } from "@/content/types";
 import { DemoBlock } from "./demos";
-import { ExternalMark } from "./ui";
+import { A } from "./A";
 import { Tuner, useDisplay, type Display } from "./MediaTune";
 
 /** The display a figure gets when its content does not name one: a hairline at breakout width, a mat for phones, the text column for artwork with a note. */
@@ -94,10 +94,9 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
             {f.links && f.links.length > 0 && (
               <div className="acts">
                 {f.links.map((l, i) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener" className={i === 0 ? "btn pri" : "btn"}>
+                  <A key={l.href} href={l.href} className={i === 0 ? "btn pri" : "btn"}>
                     {l.label}
-                    <ExternalMark />
-                  </a>
+                  </A>
                 ))}
               </div>
             )}
@@ -130,14 +129,19 @@ export function Vid({ v }: { v: Video }) {
   );
 }
 
-/** One clip, or clips from the same session side by side, sharing one frame and one width. */
+/**
+ * One clip, or clips from the same session side by side, sharing one frame and
+ * one width. A square clip by itself stays the size it has in a row of two, on
+ * the text column, so it never fills the page.
+ */
 export function Vids({ vids }: { vids: Video[] }) {
   const first = vids[0];
-  const rec: Display = { frame: first?.frame ?? "hair", width: first?.width ?? "break" };
+  const solo = vids.length === 1 && Boolean(first?.square);
+  const rec: Display = { frame: first?.frame ?? "hair", width: first?.width ?? (solo ? "col" : "break") };
   const [d, setD] = useDisplay(first?.video ?? "vids", rec);
   if (!first) return null;
   return (
-    <div className="mx vids" data-frame={d.frame} data-w={d.width}>
+    <div className={solo ? "mx vids vids-solo" : "mx vids"} data-frame={d.frame} data-w={d.width}>
       <Tuner d={d} rec={rec} set={setD} />
       <div className={vids.length > 1 ? "vid-row" : undefined}>
         {vids.map((v) => (

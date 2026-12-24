@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
-import { EntryList } from "@/components/Entries";
+import { A } from "@/components/A";
 import { Preview } from "@/components/home/Preview";
 import { CompactRows, Rows } from "@/components/home/Sections";
 import { Fig, Gallery, Story, Vids } from "@/components/Story";
@@ -10,9 +10,7 @@ import { MediaPicks } from "@/components/MediaTune";
 import { isDemo, isFigure, isHeading, isVideo, type Video } from "@/content/types";
 import { DemoBlock } from "@/components/demos";
 import {
-  entriesOf,
   getProject,
-  latestEntryOf,
   projects,
   projectsInCategory,
   projectPath,
@@ -20,7 +18,6 @@ import {
   categoryPath,
   STATUS_LABEL,
 } from "@/lib/content";
-import { formatDate } from "@/lib/format";
 
 type Params = Promise<{ category: string; slug: string }>;
 
@@ -45,8 +42,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (!p) notFound();
 
   const w = categoryById(p.category);
-  const entries = entriesOf(p);
-  const latest = latestEntryOf(p);
+  /**
+   * A project's dated entries (`p.entries`) are not shown on its page: the
+   * changelog read as noise there. The data stays, for the Log page and the
+   * sitemap's dates.
+   */
   /** A product's case studies, when it names them; they are left out of the sibling rows so nothing shows twice. */
   const related = (p.related ?? []).map((s) => projects.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   const siblingProjects = projectsInCategory(w).filter((s) => s.slug !== p.slug && !related.includes(s)).slice(0, 4);
@@ -80,7 +80,6 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const facts: { k: string; v: React.ReactNode }[] = [
     { k: "Status", v: STATUS_LABEL[p.status] },
     ...(p.version ? [{ k: "Version", v: p.version }] : []),
-    ...(latest ? [{ k: "Last tended", v: formatDate(latest.date) }] : []),
     ...(years ? [{ k: "Years", v: years }] : []),
     { k: "Category", v: <a href={categoryPath(w)}>{w.name}</a> },
     ...(p.facts ?? []).map((f) => ({ k: f.label, v: f.value })),
@@ -96,8 +95,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
         <p className="h-intro">{p.blurb ?? p.line}</p>
         {(p.cta || (p.links && p.links.length > 0)) && (
           <div className="h-btns">
-            {p.cta && (p.cta.href ? <a className="h-pri" href={p.cta.href}>{p.cta.label}</a> : <span>{p.cta.label}</span>)}
-            {p.links?.filter((l) => l.href !== p.cta?.href).map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
+            {p.cta && (p.cta.href ? <A className="h-pri" href={p.cta.href}>{p.cta.label}</A> : <span>{p.cta.label}</span>)}
+            {p.links?.filter((l) => l.href !== p.cta?.href).map((l) => <A key={l.href} href={l.href}>{l.label}</A>)}
           </div>
         )}
 
@@ -160,13 +159,6 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <section className="h-sec">
             <div className="h-sh"><h2>Case studies</h2><span className="h-cnt"><span>{related.length}</span></span></div>
             <CompactRows list={related} cat={w} />
-          </section>
-        )}
-
-        {entries.length > 0 && (
-          <section className="h-sec">
-            <div className="h-sh"><h2>Changelog</h2><span className="h-cnt"><span>newest first</span></span></div>
-            <EntryList entries={entries} />
           </section>
         )}
 

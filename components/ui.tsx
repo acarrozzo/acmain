@@ -1,4 +1,5 @@
 import { STATUS_LABEL, type Status } from "@/lib/content";
+import { ExternalMark, isExternal } from "./A";
 
 /** Status drawn as a mark that grows: a dot, a stake, a frame, a house, a lit house, moss, a plaque. */
 const GLYPH: Record<Status, React.ReactNode> = {
@@ -123,13 +124,7 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
   );
 }
 
-export function ExternalMark() {
-  return <span aria-hidden> ↗</span>;
-}
-
-export function isExternal(href: string) {
-  return /^https?:\/\//.test(href);
-}
+export { A, ExternalMark, isExternal } from "./A";
 
 export function Btn({
   href,

@@ -33,7 +33,7 @@ export const shippedInCode: Project = {
     },
     "I filed the ticket, wrote the fix and put it on a preview environment with a three-minute comparison against production. Engineering reviewed it, and it merged in October 2026.",
     { heading: "One hover for every card" },
-    "Every card in the app hovered its own way: Explore cards, project cards in three places, brand cards, asset cards. I gave them one treatment. The card rises a little, scales up, casts a shadow, lights a glow along its bottom edge and fades in a pill that says what a click will do. 240 milliseconds, one easing curve, the same on keyboard focus, and off for reduced motion.",
+    "Every card in the app hovered its own way: Explore cards, project cards in three places, brand cards, asset cards. I gave them one treatment. The card rises a little, scales up, casts a shadow, lights a glow along its bottom edge and fades in a pill that says what a click will do. It runs for 240 milliseconds on one easing curve. Keyboard focus gets the same treatment, and it switches off for anyone who has asked for reduced motion.",
     {
       demo: "card-hovers",
       caption: "Hover or tab through the cards, then switch to After. The cards are stand-ins; the motion values are the ones in the change.",

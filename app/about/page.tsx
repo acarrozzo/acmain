@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
+import { A } from "@/components/A";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
 
@@ -34,7 +35,7 @@ export default function AboutPage() {
           <div>
             <h1 className="h-page-h1">Hey, what&apos;s up.</h1>
             <p className="h-role">{person.role} · {person.location}</p>
-            <div className="h-btns"><a href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a><span>{site.email}</span></div>
+            <div className="h-btns"><A href={person.linkedin}>LinkedIn</A><span>{site.email}</span></div>
           </div>
         </div>
         <div className="h-copy">

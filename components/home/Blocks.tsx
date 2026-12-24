@@ -2,9 +2,10 @@ import { home, linkify } from "@/content/home";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
 import { MARK_PATH } from "@/components/mark-path";
+import { A } from "@/components/A";
 
 export function Links({ s }: { s: string }) {
-  return <>{linkify(s).map((x, i) => (x.href ? <a key={i} href={x.href}>{x.text}</a> : <span key={i}>{x.text}</span>))}</>;
+  return <>{linkify(s).map((x, i) => (x.href ? <A key={i} href={x.href}>{x.text}</A> : <span key={i}>{x.text}</span>))}</>;
 }
 
 export function Hero() {
@@ -24,7 +25,7 @@ export function About() {
             <div className="h-links">
               <a href="/about">The long version →</a>
               <span>{site.email}</span>
-              <a href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              <A href={person.linkedin}>LinkedIn</A>
             </div>
           </div>
         </div>

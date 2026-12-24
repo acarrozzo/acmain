@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
+import { A } from "@/components/A";
 import { Preview } from "@/components/home/Preview";
 import { CompactRows, GroupedRows } from "@/components/home/Sections";
 import { person } from "@/content/person";
@@ -39,7 +40,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         <h1 className="h-page-h1">{w.headline}</h1>
         {w.intro.map((t, i) => <p key={i} className="h-intro">{t}</p>)}
         {w.id === "design" && (
-          <div className="h-btns"><a href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a><span>{site.email}</span></div>
+          <div className="h-btns"><A href={person.linkedin}>LinkedIn</A><span>{site.email}</span></div>
         )}
 
         <section className="h-sec">
@@ -76,7 +77,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
           <section className="h-sec">
             <div className="h-sh"><h2>Elsewhere</h2></div>
             <div className="h-btns">
-              {w.elsewhere.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+              {w.elsewhere.map((l) => <A key={l.href} href={l.href}>{l.label}</A>)}
             </div>
           </section>
         )}

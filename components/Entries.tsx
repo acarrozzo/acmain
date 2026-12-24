@@ -1,19 +1,10 @@
 import { projectPath, type Entry, type EntryWithProject } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-
-function isExternal(href: string) {
-  return /^https?:\/\//.test(href);
-}
+import { A } from "./A";
 
 function Title({ entry }: { entry: Entry }) {
   if (!entry.href) return <b>{entry.title}</b>;
-  const ext = isExternal(entry.href);
-  return (
-    <a href={entry.href} {...(ext ? { target: "_blank", rel: "noopener" } : {})}>
-      <b>{entry.title}</b>
-      {ext && <span className="h-ext" aria-hidden="true"> ↗</span>}
-    </a>
-  );
+  return <A href={entry.href}><b>{entry.title}</b></A>;
 }
 
 /** A project's changelog: date, title, version, note. */

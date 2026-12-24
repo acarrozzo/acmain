@@ -82,7 +82,7 @@ export const quickframeAi: Project = {
     },
     {
       image: "/img/qfai/phone-explore.webp",
-      alt: "The Explore page on a phone, with featured tools stacked under a Create project button and a Create button in the centre of the tab bar.",
+      alt: "The Explore page on a phone, with featured tools stacked under a Create project button and a Create button in the center of the tab bar.",
       caption: "The same app on a phone: Explore, the Create sheet and the asset library. I designed the phone versions and the rules they share.",
       to: { label: "On a phone", href: "/work/qf-mobile" },
       device: "phone",

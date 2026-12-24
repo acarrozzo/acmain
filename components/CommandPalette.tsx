@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { PaletteItem } from "@/lib/nav";
+import { ExternalMark, isExternal } from "./A";
 import {
   DEFAULT_DARK,
   DEFAULT_LIGHT,
@@ -111,7 +112,7 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
       return;
     }
     setOpen(false);
-    if (/^https?:\/\//.test(r.href)) window.open(r.href, "_blank", "noopener");
+    if (isExternal(r.href)) window.open(r.href, "_blank", "noopener");
     else router.push(r.href);
   };
 
@@ -150,10 +151,12 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
               <ul role="listbox">
                 {results.map((r, i) => {
                   const t = r.theme ? themeById(r.theme) : undefined;
+                  const ext = isExternal(r.href);
                   return (
                     <li key={r.href + r.label} role="option" aria-selected={i === idx}>
                       <a
                         href={r.href}
+                        {...(ext ? { target: "_blank", rel: "noopener" } : {})}
                         className={i === idx ? "on" : undefined}
                         onMouseEnter={() => setIdx(i)}
                         onClick={(e) => { e.preventDefault(); go(r); }}
@@ -161,6 +164,7 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
                         <span className="pal-lb">
                           {t && <i className="sw" style={{ ["--c" as string]: themeSwatch(t) }} aria-hidden="true" />}
                           {r.label}
+                          {ext && <ExternalMark />}
                         </span>
                         <span className="g">{t && picks[t.mode] === t.id ? `${r.group} · picked` : r.group}</span>
                       </a>
