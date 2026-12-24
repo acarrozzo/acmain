@@ -28,7 +28,7 @@ export const home = {
     { k: "Type", body: ["Fraunces, text and display", "JetBrains Mono, labels and numbers"] },
     { k: "Color", swatches: true, body: ["Six grays and one accent, chosen in the system above. Dark first; light is the same set re-lit."] },
     { k: "Measure", body: ["One 640px column. 15px text on a 1.55 line. 44px between sections, 10px between rows, 1px hairlines at 10% and 26%."] },
-    { k: "Content", body: ["Person → three practices → projects → entries. Each is a file. A new project never needs a new layout."] },
+    { k: "Content", body: ["Person → three practices → projects. Each is a file. A new project never needs a new layout."] },
     { k: "Parts", body: ["Row, Lead, Index, Lines, Preview, the solar system, the theme reveal. Seven parts, no more."] },
     { k: "Build", body: ["Next.js, React, Tailwind. Static pages, one token set, no tracking."] },
   ],

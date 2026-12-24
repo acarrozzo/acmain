@@ -5,8 +5,6 @@ import type { Entry, Project, Status, Category, CategoryId } from "@/content/typ
 export type { Entry, Project, Status, Category, CategoryId };
 export { projects, categories };
 
-export type EntryWithProject = Entry & { project: Project; category: Category };
-
 export const STATUS_LABEL: Record<Status, string> = {
   idea: "Idea",
   paper: "On paper",
@@ -94,29 +92,6 @@ export function entriesOf(p: Project): Entry[] {
 
 export function latestEntryOf(p: Project): Entry | undefined {
   return entriesOf(p)[0];
-}
-
-/** Every entry on the site, newest first. */
-export function allEntries(): EntryWithProject[] {
-  const out: EntryWithProject[] = [];
-  for (const project of projects) {
-    const category = categoryById(project.category);
-    for (const e of project.entries ?? []) out.push({ ...e, project, category });
-  }
-  return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-}
-
-export function latestEntries(n: number): EntryWithProject[] {
-  return allEntries().slice(0, n);
-}
-
-export function latestEntryInCategory(category: Category): EntryWithProject | undefined {
-  return allEntries().find((e) => e.category.id === category.id);
-}
-
-/** Newest date on the whole site, for "last shipped". */
-export function lastShipped(): string | undefined {
-  return allEntries()[0]?.date;
 }
 
 function byActivity(a: Project, b: Project) {

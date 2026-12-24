@@ -51,7 +51,7 @@ export const person = {
 
   /** The footer tells the origin story; this is about how the site works now. */
   siteStory: [
-    "One home for everything I make: the design work, the games, the music, and whatever comes next. Each project gets its own page and its own log, so the site grows one entry at a time and never needs a redesign to make room for the next thing.",
+    "One home for everything I make: the design work, the games, the music, and whatever comes next. Each project gets its own page, so the site grows one project at a time and never needs a redesign to make room for the next thing.",
     "The old version is kept in the archive, unedited, as a stable comparison to life before the machines came along and made us all superheroes.",
   ],
 };

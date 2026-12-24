@@ -74,7 +74,6 @@ export function SystemBlock() {
 
 const FOOT_LINKS = [
   { label: "About", href: "/about" },
-  { label: "Log", href: "/log" },
   { label: "System", href: "/system" },
   { label: "Archive", href: "/archive" },
   { label: "Contact", href: `mailto:${site.email}` },

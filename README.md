@@ -17,7 +17,7 @@ npm run build    # static pages for every route
 | **Person** | one | `content/person.ts` | masthead name, editor box, about page |
 | **Category** | three (Design, Games, Music) | `content/categories.ts` | nav, category tiles, `/work` `/games` `/music` |
 | **Project** | many | `content/projects/<slug>.ts` | capsules, `/<category>/<slug>` |
-| **Entry** | endless | on its project (`entries: []`) | the log column, the workshop, `/log`, changelogs |
+| **Entry** | endless | on its project (`entries: []`) | no page (the log and the changelogs were removed); the sitemap reads the newest date |
 
 Plus one editorial list: `content/featured.ts`, the four stories in the home page
 carousel.
@@ -36,8 +36,8 @@ carousel.
 ### Add an entry (one minute)
 
 Add `{ date, title, note?, href?, version? }` to the project's `entries`. Dates are
-`YYYY-MM-DD`, `YYYY-MM` or `YYYY`. The home page, the workshop tabs and `/log`
-update themselves.
+`YYYY-MM-DD`, `YYYY-MM` or `YYYY`. No page shows entries now; the sitemap uses a
+project's newest full date as its last-modified date.
 
 ### Add a working piece (an interactive demo in a story)
 
@@ -99,8 +99,7 @@ house, moss, a plaque. Retirement is a status, not a deletion.
 | `/` | The front page |
 | `/work` | Design: the professional door. Selected work, what I do, elsewhere, contact. |
 | `/games`, `/music` | Category pages: headline, stats, a featured banner, filter chips, capsules |
-| `/<category>/<slug>` | Project page: hero carousel, side rail, about, changelog, more in the category |
-| `/log` | Every entry, newest first, grouped by month |
+| `/<category>/<slug>` | Project page: hero carousel, side rail, about, more in the category |
 | `/about` | The person, the timeline, the site's origin story |
 | `/archive` | Points at the original acarrozzo.com, kept unedited |
 | `/system` | Temporary workbench: every token, class, component, record and query, read from the source at build time. Not indexed. Remove when done (`app/system`, `components/system`, `lib/system*.ts`, `lib/routes.ts`, the nav entry, the last block of `globals.css`). |

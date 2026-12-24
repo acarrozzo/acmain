@@ -16,7 +16,9 @@ const nextConfig = {
       { source: "/starter-box", destination: "/games/starter-box", permanent: true },
       { source: "/music-lab", destination: "/music", permanent: true },
       { source: "/design-archive", destination: "/archive", permanent: true },
-      { source: "/updates", destination: "/log", permanent: true },
+      { source: "/updates", destination: "/", permanent: true },
+      // The log page was removed 24 Dec 2026.
+      { source: "/log", destination: "/", permanent: true },
       // Renamed 27 Sep 2026.
       { source: "/work/newsday-special-projects", destination: "/work/newsday-interactives", permanent: true },
     ];

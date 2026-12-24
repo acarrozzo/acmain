@@ -53,7 +53,6 @@ export const headerLinks = [
 export const paletteItems: PaletteItem[] = [
   ...navItems.map((n) => ({ label: n.label, href: n.href, group: "Pages" })),
   /** Linked only from the footer, but still worth a jump. */
-  { label: "Log", href: "/log", group: "Pages" },
   { label: "Archive", href: "/archive", group: "Pages" },
   ...projects.map((p) => ({ label: p.name, href: projectPath(p), group: categoryById(p.category).name })),
 ];

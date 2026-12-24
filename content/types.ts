@@ -5,8 +5,9 @@
  *   Category — a few. A practice you'll still have in twenty years. See `content/categories.ts`.
  *   Project  — many. A thing with a name and a status. One file each in `content/projects/`.
  *   Entry    — endless. A dated thing that happened to a project. Lives on its project.
+ *              Kept as a record; no page shows entries (the log and changelogs were removed).
  *
- * The home page, category pages, project pages and the log are all rendered
+ * The home page, category pages and project pages are all rendered
  * from these records. Adding a project never touches a layout.
  */
 
@@ -36,7 +37,7 @@ export type Entry = {
   title: string;
   note?: string;
   href?: string;
-  /** Shown as a small chip on the changelog, e.g. "v0.1.8". */
+  /** The release this entry belongs to, e.g. "v0.1.8". */
   version?: string;
 };
 

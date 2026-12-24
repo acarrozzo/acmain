@@ -43,9 +43,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
   const w = categoryById(p.category);
   /**
-   * A project's dated entries (`p.entries`) are not shown on its page: the
-   * changelog read as noise there. The data stays, for the Log page and the
-   * sitemap's dates.
+   * A project's dated entries (`p.entries`) are not shown here or anywhere
+   * else: the changelog read as noise, and the Log page is gone too. The data
+   * stays as a record, and the sitemap reads its newest date.
    */
   /** A product's case studies, when it names them; they are left out of the sibling rows so nothing shows twice. */
   const related = (p.related ?? []).map((s) => projects.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => Boolean(x));

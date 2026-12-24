@@ -7,7 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     ...categories.map((w) => ({ url: `${base}${categoryPath(w)}`, changeFrequency: "weekly" as const, priority: 0.9 })),
-    { url: `${base}/log`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/archive`, changeFrequency: "yearly", priority: 0.3 },
   ];
