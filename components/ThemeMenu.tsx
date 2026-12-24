@@ -98,7 +98,10 @@ export function ThemeMenu() {
       window.addEventListener("mousedown", onDown);
       window.addEventListener("keydown", onKey);
       window.addEventListener("resize", place);
+      /* The caret stays put when the header is the slim bar, while the page moves under it. */
+      window.addEventListener("scroll", place, { passive: true });
       return () => {
+        window.removeEventListener("scroll", place);
         window.removeEventListener("mousedown", onDown);
         window.removeEventListener("keydown", onKey);
         window.removeEventListener("resize", place);

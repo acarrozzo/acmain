@@ -87,7 +87,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
   return (
     <>
-      <Masthead />
+      <Masthead where={{ section: { label: w.label ?? w.name, href: categoryPath(w) }, title: p.name }} />
       <main className="home h-top">
         <nav className="h-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><i>/</i><a href={categoryPath(w)}>{w.label ?? w.name}</a><i>/</i><span>{p.name}</span></nav>
         <div className="h-pk"><span>{p.kind}</span>{years && <><i>·</i><span>{years}</span></>}{p.version && <><i>·</i><span>{p.version}</span></>}</div>

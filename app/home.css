@@ -35,6 +35,53 @@
 .h-hd nav .h-ctl .h-caret[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (max-width: 559px) { .h-hd nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; padding-top: 8px; } }
 
+/* ---- the slim bar (components/home/Header.tsx) ----
+   The same header, fixed to the top edge when the reader scrolls back up. `h-fix` takes it out of the page,
+   `h-in` slides it into view, `h-ctx` adds the case study's title. In the bar the name shortens to its
+   initials and the links wait behind Menu, at every width. Heights match BAR in Header.tsx. */
+.h-mast { z-index: 30; }
+.h-nm-ac, .pal-lens, .h-menu, .h-sheet, .h-where, .h-prog { display: none; }
+.h-hd.h-fix { position: fixed; inset: 0 0 auto 0; z-index: 30; display: flex; align-items: center; gap: 14px; height: 44px; min-height: 0; padding: 0 max(16px, calc(50% - 304px)); border-bottom: 0; transform: translateY(-115%); transition: transform .26s cubic-bezier(.2, .7, .2, 1); }
+.h-hd.h-fix.h-in { transform: none; }
+/* The band: blurred paper with one hairline. It fades in over the first 40px so the header never jumps. */
+.h-hd.h-fix::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in oklab, var(--paper) 84%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 1px 0 var(--line); opacity: var(--h-band, 1); }
+.h-hd.h-fix .h-nm-full { display: none; }
+.h-hd.h-fix .h-nm-ac { display: inline; }
+.h-hd.h-fix nav { margin-left: auto; flex: none; flex-wrap: nowrap; }
+.h-hd.h-fix nav > a { display: none; }
+.h-hd.h-fix .h-menu { display: inline-block; }
+.h-hd nav .h-ctl .h-menu[aria-expanded="true"] { color: var(--ink); border-color: var(--line-strong); }
+.h-hd.h-fix.h-ctx .h-where { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.h-where a, .h-where i { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-style: normal; }
+.h-where a:hover { color: var(--ink); text-decoration: none; }
+.h-where i { color: var(--line-strong); }
+.h-where b { font-weight: 400; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; }
+/* How far through a case study the reader is: one pixel of accent on the band's hairline. */
+.h-hd.h-fix.h-art .h-prog { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--h-p, 0)); }
+/* The links, behind Menu. The sheet is the band grown downwards: full width, its rows on the page's column. */
+.h-hd.h-fix .h-sheet[data-open="true"] { display: block; position: absolute; inset: calc(100% + 1px) 0 auto 0; padding: 6px max(16px, calc(50% - 304px)) 14px; background: var(--paper); border-bottom: 1px solid var(--line-strong); box-shadow: 0 24px 40px -28px rgba(0, 0, 0, .6); }
+.h-sheet a { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); font-size: 20px; }
+.h-sheet a:first-child { border-top: 0; }
+.h-sheet a:hover { color: var(--accent); text-decoration: none; }
+.h-sheet a span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+/* An open image viewer owns the screen. */
+html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
+/* A heading reached by an in-page link stops below the bar, not under it. */
+.h-sec[id] { scroll-margin-top: 60px; }
+@media (max-width: 559px) {
+  .h-hd.h-fix { height: 48px; }
+  .h-hd.h-fix nav { padding-top: 0; }
+  /* Beside AC and the buttons there is room for the title or its practice, not both. The practice is in Menu. */
+  .h-where a, .h-where i { display: none; }
+  /* A phone has no ⌘ key, so search is a lens there. */
+  .h-hd.h-fix .pal-k { display: none; }
+  .h-hd.h-fix .pal-lens { display: inline-block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; vertical-align: -1.5px; }
+  /* Small buttons, thumb-sized targets. */
+  .h-hd.h-fix .h-ctl button { position: relative; }
+  .h-hd.h-fix .h-ctl button::after { content: ""; position: absolute; inset: -13px -5px; }
+}
+@media (prefers-reduced-motion: reduce) { .h-hd.h-fix { transition: none; } }
+
 /* ---- hero ---- */
 .h-hero { margin-top: 48px; display: grid; gap: 20px 28px; align-items: center; }
 @media (min-width: 560px) { .h-hero { grid-template-columns: 1fr auto; } }

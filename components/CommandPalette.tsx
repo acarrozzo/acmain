@@ -132,7 +132,11 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Search the site or change the theme" title="Jump to a page, or pick a theme">⌘K</button>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Search the site or change the theme" title="Jump to a page, or pick a theme">
+        <span className="pal-k">⌘K</span>
+        {/* A phone has no ⌘ key: the slim bar shows a lens there instead (home.css). */}
+        <svg className="pal-lens" viewBox="0 0 12 12" aria-hidden="true"><circle cx="5" cy="5" r="3.6" /><path d="M8 8l3 3" /></svg>
+      </button>
       {open && createPortal(
         <div className="pal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="pal" role="dialog" aria-modal="true" aria-label="Jump to a page, or pick a theme">
