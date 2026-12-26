@@ -3,10 +3,12 @@ import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { A } from "@/components/A";
 import { site } from "@/content/site";
+import { shareCard } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: "Archive",
   description: "The original acarrozzo.com, kept exactly as it was.",
+  openGraph: shareCard("/archive"),
 };
 
 const inside = [

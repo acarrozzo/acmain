@@ -8,6 +8,7 @@ import { CompactRows, GroupedRows } from "@/components/home/Sections";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
 import { alsoInCategory, groupedInCategory, projectsInCategory, categoryBySlug, categories } from "@/lib/content";
+import { shareCard } from "@/lib/share";
 
 type Params = Promise<{ category: string }>;
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { category } = await params;
   const w = categoryBySlug(category);
   if (!w) return {};
-  return { title: w.label ?? w.name, description: w.headline };
+  return { title: w.label ?? w.name, description: w.headline, openGraph: shareCard(`/${category}`) };
 }
 
 /** A practice: its headline, a line or two, then every project as a row. Guests from other practices follow. */

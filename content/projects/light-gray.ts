@@ -19,9 +19,9 @@ export const lightGray: Project = {
     { label: "Stack", value: "Next.js · Socket.IO · Postgres" },
     { label: "Players", value: "Parties of six, live chat" },
   ],
-  cta: { label: "Play · opens in a few months" },
+  cta: { label: "Play · not open yet" },
   links: [
-    { label: "LG Tactics · the card game", href: "https://www.archimedesgames.com" },
+    { label: "LG Tactics · the card game", href: "/games/archimedes-games" },
   ],
   body: [
     "Light Gray started as a way to learn PHP and got out of hand: close to a thousand locations, more than fifty quests, guilds, spells, mounts, pets, crafting, an ocean you can go under and a mountain range you can go over. No level cap. Playable on a phone in a waiting room.",
@@ -30,7 +30,7 @@ export const lightGray: Project = {
       caption: "A few rooms from the game, ported as they are. Walk in eight directions and the map draws itself.",
     },
     "The current version is a from-scratch rebuild: Next.js and Socket.IO, server-authoritative, with parties of up to six, live chat and presence. The rule for the rebuild is simple. Keep the game's identity: its gray, restrained look, its readable numbers, its hand-authored weirdness. Replace everything fragile underneath.",
-    "Public multiplayer play opens in a few months. The world's history, set fifty years before the game begins, is being written as The Book of Pax. A cranky angel is involved.",
+    "Public multiplayer play isn't open yet. The world's history, set fifty years before the game begins, is being written as The Book of Pax. A cranky angel is involved.",
   ],
   entries: [
     {

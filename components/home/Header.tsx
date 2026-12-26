@@ -50,7 +50,7 @@ function flipTheme(btn: HTMLElement | null) {
  * back up and the same header returns as a slim bar fixed to the top edge, so the links, search and the theme
  * switch are one small scroll away anywhere on a long page. In the bar the name shortens to its initials and
  * the links fold into a Menu button, at every width. On a case study the bar also names the page, with a
- * hairline of progress under it.
+ * hairline of progress under it; that line stays on the top edge of the window when the bar itself leaves.
  *
  * It is one element, not a copy: a second header would mean a second palette and a second theme menu. The
  * wrapper keeps the header's place in the page while the header itself is fixed.
@@ -81,25 +81,39 @@ export function Header({ name, links, palette, where }: { name: string; links: H
       if (nm) { const r = nm.getBoundingClientRect(); hand = Math.max(0, Math.round(r.top + y - (barH - r.height) / 2)); }
       restBottom = hd.getBoundingClientRect().bottom + y;
     };
+    const art = hd.classList.contains("h-art");
+    let leaving = false;
+    /** On a case study the hidden bar waits just above the top edge, so its progress line stays on the edge while you read. */
+    const parked = () => art && last > restBottom;
     const fix = (on: boolean) => {
       if (fixed === on) return;
       fixed = on;
-      if (on) box.style.height = `${box.offsetHeight}px`;
-      hd.classList.toggle("h-fix", on);
-      if (!on) { box.style.height = ""; hd.classList.remove("h-in"); setMenu(false); }
+      if (on) {
+        box.style.height = `${box.offsetHeight}px`;
+        /* `h-snap`: jump to above the edge. Without it the header would slide there from its place in the page. */
+        hd.classList.add("h-snap", "h-fix");
+        void hd.offsetWidth;
+        hd.classList.remove("h-snap");
+      } else {
+        hd.classList.remove("h-fix", "h-in");
+        box.style.height = "";
+        setMenu(false);
+      }
     };
     const reveal = () => {
       window.clearTimeout(timer);
+      leaving = false;
       shown = true;
-      if (!fixed) { fix(true); void hd.offsetWidth; /* start the slide from above the edge */ }
+      fix(true);
       hd.classList.add("h-in");
     };
     const leave = () => {
       shown = false;
+      leaving = true;
       hd.classList.remove("h-in");
       setMenu(false);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => { if (!shown) fix(false); }, reduce.matches ? 0 : 280);
+      timer = window.setTimeout(() => { leaving = false; if (!shown && !parked()) fix(false); }, reduce.matches ? 0 : 280);
     };
     const onScroll = () => {
       const y = Math.max(0, window.scrollY), d = y - last;
@@ -109,9 +123,11 @@ export function Header({ name, links, palette, where }: { name: string; links: H
       if (shifted) measure();
       hd.style.setProperty("--h-p", Math.min(1, y / Math.max(1, h - window.innerHeight)).toFixed(4));
       /* Only a case study has a title to show (`h-art`); other pages keep the name. */
-      hd.classList.toggle("h-ctx", hd.classList.contains("h-art") && titleEnd > 0 && y > titleEnd);
-      if (y <= hand) { run = 0; shown = false; window.clearTimeout(timer); fix(false); return; }
+      hd.classList.toggle("h-ctx", art && titleEnd > 0 && y > titleEnd);
+      if (y <= hand) { run = 0; shown = false; leaving = false; window.clearTimeout(timer); fix(false); return; }
       hd.style.setProperty("--h-band", Math.max(0, Math.min(1, (y - hand) / 40)).toFixed(2));
+      /* Hidden, and not mid-slide: wait above the edge on a case study, or back in the page everywhere else. */
+      if (!shown && !leaving) fix(parked());
       /* A late image that changes the page's height moves the scroll position too. That is not the reader scrolling. */
       if (shifted) return;
       if (d && Math.sign(d) !== Math.sign(run)) run = 0;
@@ -120,15 +136,19 @@ export function Header({ name, links, palette, where }: { name: string; links: H
       /* Only once the resting header is fully off screen: nearer the top it is about to arrive anyway. */
       else if (run < -RETURN_AFTER && !shown && y > restBottom) reveal();
     };
-    const onResize = () => { window.clearTimeout(timer); shown = false; run = 0; fix(false); measure(); onScroll(); };
+    /* Tabbing into the bar while it waits above the edge brings it down, so focus is never on something unseen. */
+    const onFocus = () => { if (fixed && !shown) reveal(); };
+    const onResize = () => { window.clearTimeout(timer); shown = false; leaving = false; run = 0; fix(false); measure(); onScroll(); };
 
     measure();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("load", onResize);
+    hd.addEventListener("focusin", onFocus);
     return () => {
       window.clearTimeout(timer);
+      hd.removeEventListener("focusin", onFocus);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", onResize);

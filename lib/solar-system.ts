@@ -211,7 +211,9 @@ export function mountSolarSystem(el: HTMLElement, opts: SystemOptions): () => vo
   });
   cv.addEventListener("pointerdown", (e) => { const q = pos(e); ptr.down = true; ptr.moved = false; ptr.ang = Math.atan2(q[1] - 110, q[0] - 110); ptr.lastT = performance.now(); cv.classList.add("h-drag"); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
   function up() { if (!ptr.down) return; ptr.down = false; cv.classList.remove("h-drag"); if (ptr.moved) return; if (hotM) selectMoon(hotM.p.i, hotM.j); else if (hot) { hot.pulse = 1; selectPlanet(hot.i); } }
-  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerup", up);
+  /* On a touch screen an up-and-down swipe scrolls the page (touch-action: pan-y) and the browser cancels the press: let go, and don't count it as a tap. */
+  cv.addEventListener("pointercancel", () => { ptr.down = false; cv.classList.remove("h-drag"); });
 
   // ---- edit panel, full screen ----
   function showTune(on: boolean) { tune.hidden = !on; tb.setAttribute("aria-expanded", on ? "true" : "false"); el.classList.toggle("h-edit", on); if (full) { fit(); if (REDUCED) still(); } }

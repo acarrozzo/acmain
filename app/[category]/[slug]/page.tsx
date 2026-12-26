@@ -9,6 +9,7 @@ import { Fig, Gallery, Story, Vids } from "@/components/Story";
 import { MediaPicks } from "@/components/MediaTune";
 import { isDemo, isFigure, isHeading, isVideo, type Video } from "@/content/types";
 import { DemoBlock } from "@/components/demos";
+import { shareCard } from "@/lib/share";
 import {
   getProject,
   projects,
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: p.name,
     description: p.line,
-    openGraph: p.hero ? { images: [p.hero] } : undefined,
+    openGraph: shareCard(`/${category}/${slug}`, p.hero),
   };
 }
 

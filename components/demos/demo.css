@@ -22,3 +22,44 @@
 .demo-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
 .demo button:focus-visible, .demo input:focus-visible, .demo [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .demo-wip { display: grid; place-items: center; min-height: 160px; font: 400 12px/1.4 var(--font-mono); color: var(--muted); }
+
+/* ---------------------------------------------------------------
+   Touch screens. A thumb wants about 44px.
+   The shared buttons get a little taller. Every small control also
+   answers a larger, invisible area (an ::after box) that stops at
+   half the gap to its neighbour, so two controls never share a spot.
+   Sliders get a taller box that takes no more room. The phone in
+   "QuickFrame AI on a phone" keeps its miniature look: only its tap
+   areas grow. Gaps were measured at 375px wide.
+   --------------------------------------------------------------- */
+@media (pointer: coarse), (max-width: 559px) {
+  .demo-seg button, .demo .demo-btn, .demo .rp-icon, .demo .rp-chip, .demo .rp-tab, .demo .rp-grab, .demo .rp-x, .demo .rp-step, .demo .rp-back, .demo.ws .ws-rl, .demo.ws .ws-nb, .demo .ws-grp-h { position: relative; }
+  .demo-seg button::after, .demo .demo-btn::after, .demo .rp-icon::after, .demo .rp-chip::after, .demo .rp-tab::after, .demo .rp-fab::after, .demo .rp-grab::after, .demo .rp-x::after, .demo .rp-step::after, .demo .rp-back::after, .demo.ws .ws-rl::after, .demo.ws .ws-nb::after, .demo .ws-grp-h::after { content: ""; position: absolute; }
+
+  /* shared: Before / After switches 25 → 31 tall, main buttons 30 → 36 tall */
+  .demo-seg button { padding-block: 7px; }
+  .demo-seg button::after { inset: -6px -1px; }
+  .demo .demo-btn { padding-block: 9px; }
+  .demo .demo-btn::after { inset: -4px -3px; }
+
+  /* sliders */
+  .demo .tz-zoom input, .demo .ws-ctl input { height: 44px; margin-block: -14px; }
+  .demo .tf-range { height: 36px; margin-block: -7px; }
+
+  /* QuickFrame AI on a phone */
+  .demo .rp-icon::after { inset: -8px -8px -5px; }
+  .demo .rp-chip::after { inset: -11px -3px -6px; }
+  .demo .rp-tab::after { inset: -6px 0 -7px; }
+  .demo .rp-fab::after { inset: -2px 0; }
+  .demo .rp-grab::after { inset: -5px 0 -3px; }
+  .demo .rp-x::after { inset: -3px -9px -15px; }
+  .demo .rp-step::after { inset: -9px -9px -11px; }
+  .demo .rp-back::after { inset: -9px 0; }
+
+  /* How I work: the rule switches 33 → 39 tall, the note buttons and the Resolved header */
+  .demo.ws .ws-rl { padding-block: 10px; }
+  .demo.ws .ws-rl::after { inset: -2px 0; }
+  .demo.ws .ws-nb::after { inset: -10px -8px; }
+  .demo .ws-grp-h::after { inset: -11px -12px -6px -8px; }
+}
+

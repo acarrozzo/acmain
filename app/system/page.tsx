@@ -3,10 +3,12 @@ import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { SystemBlock } from "@/components/home/Blocks";
 import { THEMES } from "@/lib/themes";
+import { shareCard } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: "System",
   description: "How this site is built: type, color, measure, the content model and its parts.",
+  openGraph: shareCard("/system"),
 };
 
 /** The site describing itself: the home's system block, then the specimens behind it. */

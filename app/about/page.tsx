@@ -4,10 +4,12 @@ import { Footer } from "@/components/Footer";
 import { A } from "@/components/A";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
+import { shareCard } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: "About",
   description: `${person.name}: ${person.role}, designer for over twenty years, maker of games and music.`,
+  openGraph: shareCard("/about"),
 };
 
 function Timeline({ items }: { items: { year: string; name: string; text: string }[] }) {

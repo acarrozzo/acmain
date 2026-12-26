@@ -23,7 +23,7 @@ export const person = {
 
   /** About page. */
   about: [
-    "My name's Anthony and I've been working as a designer for twenty-two years at a handful of equally amazing places. Right now I'm a Senior Product Designer at MNTN, working on QuickFrame AI. Before that I spent over a decade at Newsday, where I went from lead UI designer to Director of UX & Design and got to make things like an Emmy-winning dual-video documentary and a homepage that could survive election night.",
+    "My name's Anthony and I've been working as a designer for over twenty years at a handful of equally amazing places. Right now I'm a Senior Product Designer at MNTN, working on QuickFrame AI. Before that I spent over a decade at Newsday, where I went from lead UI designer to Director of UX & Design and got to make things like an Emmy-winning dual-video documentary and a homepage that could survive election night.",
     "I have past experience in retail marketing, brand identity, music production and photography, and I always have a whole mess of other creative projects in the works. Lately the mess has gotten serious: a multiplayer RPG I've been building since the PHP days, a couple of games I'm remaking as proper web applications, and thirty years of songs finally produced the way I heard them.",
     "I hand-coded front-ends back when nobody called it engineering. These days, with much better tools, one person ships what used to take a team. That's most of what's going on around here.",
   ],
