@@ -3,6 +3,7 @@ import { home, type SectionLayout } from "@/content/home";
 import { isDemo } from "@/content/types";
 import { categoryById, categoryPath, groupedInCategory, projectBySlug, projectPath, projectsInCategory, type Category, type Project } from "@/lib/content";
 import { LayoutSwitch } from "./LayoutSwitch";
+import { DEV_TOOLS } from "@/lib/dev";
 
 function initials(p: Project) {
   return (p.mark ?? p.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)).toUpperCase();
@@ -154,7 +155,11 @@ function Layout({ layout, cat, list, start }: { layout: SectionLayout; cat: Cate
   );
 }
 
-/** One practice on the home page. Renders every layout; `data-layout` shows one. */
+/**
+ * One practice on the home page. In development every layout is rendered and
+ * `data-layout` shows one, so the temporary layout buttons can flip between
+ * them. The live site renders only the layout named in `content/home.ts`.
+ */
 export function Sections() {
   let start = 0;
   const ALL: SectionLayout[] = ["list", "lead", "big", "compact", "index", "lines"];
@@ -169,12 +174,12 @@ export function Sections() {
             <div className="h-sh">
               <h2>{cat.name}</h2>
               <span className="h-cnt">
-                <LayoutSwitch id={cat.id} initial={s.layout} />
+                {DEV_TOOLS && <LayoutSwitch id={cat.id} initial={s.layout} />}
                 <span>{list.length} · </span>
                 <a href={categoryPath(cat)}>{s.more} →</a>
               </span>
             </div>
-            {ALL.map((l) => (
+            {(DEV_TOOLS ? ALL : [s.layout]).map((l) => (
               <div key={l} className="h-lay" data-for={l}>
                 <Layout layout={l} cat={cat} list={list} start={first} />
               </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, JetBrains_Mono } from "next/font/google";
 import { ThemeScript } from "@/components/ThemeScript";
+import { DevSwitch } from "@/components/DevSwitch";
 import { themeCss } from "@/lib/themes";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -52,7 +53,10 @@ export default function RootLayout({
         <ThemeScript />
         <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <DevSwitch />
+      </body>
     </html>
   );
 }

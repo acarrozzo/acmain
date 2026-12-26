@@ -299,7 +299,7 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .h-news b { font-weight: 500; }
 /* One square clip by itself: the size it has in a row of two, starting on the text column's left edge. */
 .vids-solo > div:not(.tune) { width: min(100%, 440px); margin-left: calc((100% - min(100%, var(--mcol))) / 2); }
-/* TRIAL: the corner button that opens the per-media selectors (components/MediaTune.tsx). Development only; remove with it. */
+/* TEMPORARY: the corner button that opens the temporary tools, the per-media selectors and the home layout buttons (components/DevSwitch.tsx). Development only. */
 .tune-toggle { all: unset; box-sizing: border-box; position: fixed; right: 14px; bottom: 14px; z-index: 40; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); cursor: pointer; opacity: .75; }
 .tune-toggle:hover, .tune-toggle[aria-pressed="true"] { opacity: 1; color: var(--accent); border-color: var(--accent); }
 .tune-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
