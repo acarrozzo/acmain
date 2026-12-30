@@ -136,6 +136,10 @@ export type Project = {
   body?: Block[];
   /** Hero image path under /public: the card image, and the strip's first slide. Optional; a typographic tile stands in. */
   hero?: string;
+  /** The picture on the fronts, when it should differ from the hero (key art in place of a screenshot). */
+  card?: string;
+  /** Which part of the fronts' picture to keep when it is cropped. Left out, the middle. */
+  cardFocus?: "top";
   /** Slugs of projects that belong under this one, shown as rows on its page (a product's case studies). */
   related?: string[];
   /** Where the project sits in its category's list. Left out, it is work; "notes" puts it in the Notes group. */

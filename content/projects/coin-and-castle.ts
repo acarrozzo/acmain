@@ -7,7 +7,12 @@ export const coinAndCastle: Project = {
   kind: "Game",
   status: "prototype",
   line: "An idle game about finding one coin and ending up with a kingdom.",
-  hero: "/img/p/coin-and-castle.webp",
+  hero: "/img/p/coin-and-castle-kingdom.webp",
+  gallery: [
+    "/img/p/coin-and-castle-first-coin.webp",
+    "/img/p/coin-and-castle-parchment.webp",
+    "/img/p/coin-and-castle-synthwave.webp",
+  ],
   tags: ["Idle", "Settlement", "Svelte 5"],
   body: [
     "Inspired by the paperclips game and the castle-building of the original Warcraft. You find a coin, buy a tool, gather a resource, build a thing that gathers more resources, and eventually you have walls to defend and a reason to defend them.",

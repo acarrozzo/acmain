@@ -8,6 +8,13 @@ export const tinyKingdomManager: Project = {
   kind: "Game",
   status: "prototype",
   line: "A peaceful isometric kingdom you can leave running on a second monitor.",
+  hero: "/img/p/tiny-kingdom-manager.webp",
+  gallery: [
+    "/img/p/tiny-kingdom-manager-autumn.webp",
+    "/img/p/tiny-kingdom-manager-winter.webp",
+    "/img/p/tiny-kingdom-manager-night.webp",
+    "/img/p/tiny-kingdom-manager-dusk.webp",
+  ],
   tags: ["Isometric", "Terrarium", "Canvas"],
   mark: "TK",
   body: [

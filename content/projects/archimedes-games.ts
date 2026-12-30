@@ -18,6 +18,9 @@ export const archimedesGames: Project = {
     "All three were funded on Kickstarter and are sold on Etsy.",
   ],
   links: [
+    { label: "Monster Party", href: "/games/monster-party" },
+    { label: "LG Tactics", href: "/games/lg-tactics" },
+    { label: "House Deck", href: "/games/house-deck" },
     { label: "Etsy store", href: "https://www.etsy.com/shop/ArchimedesCreations" },
     { label: "Instagram", href: "https://www.instagram.com/archimedesgameco/" },
   ],

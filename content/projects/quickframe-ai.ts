@@ -11,6 +11,7 @@ export const quickframeAi: Project = {
   tags: ["AI video", "Product design", "MNTN"],
   mark: "QF",
   hero: "/img/qfai/editor.webp",
+  card: "/img/qfai/hero-devices.webp",
   facts: [
     { label: "Role", value: "Senior Product Designer" },
     { label: "Covers", value: "Product design, the design system, front-end PRs" },

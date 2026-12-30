@@ -10,6 +10,8 @@ import { MediaPicks } from "@/components/MediaTune";
 import { isDemo, isFigure, isHeading, isVideo, type Video } from "@/content/types";
 import { DemoBlock } from "@/components/demos";
 import { shareCard } from "@/lib/share";
+import { ShotSheet } from "@/components/ShotSheet";
+import { shotsFor } from "@/lib/shots";
 import {
   getProject,
   projects,
@@ -51,6 +53,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
   /** A product's case studies, when it names them; they are left out of the sibling rows so nothing shows twice. */
   const related = (p.related ?? []).map((s) => projects.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   const siblingProjects = projectsInCategory(w).filter((s) => s.slug !== p.slug && !related.includes(s)).slice(0, 4);
+  /** TEMPORARY, development only: every screenshot in the library for this game. Always empty on the live site. */
+  const shots = shotsFor(p.slug);
 
   /** The screenshot strip: the hero first, then the gallery. */
   const slides: { src: string; caption?: string }[] = [
@@ -169,6 +173,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <CompactRows list={siblingProjects} cat={w} />
           </section>
         )}
+        <ShotSheet shots={shots} name={p.name} href={projectPath(p)} />
       </main>
       <Footer />
       <Preview />

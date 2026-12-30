@@ -17,6 +17,13 @@ import { tinyKingdomManager } from "./tiny-kingdom-manager";
 import { archimedesGames } from "./archimedes-games";
 import { starterBox } from "./starter-box";
 import { towerTest } from "./tower-test";
+import { bitRaptor } from "./bit-raptor";
+import { calmKing } from "./calm-king";
+import { lgVegaMiniAdventure } from "./lg-vega-mini-adventure";
+import { lightGrayOg } from "./light-gray-og";
+import { monsterParty } from "./monster-party";
+import { lgTactics } from "./lg-tactics";
+import { houseDeck } from "./house-deck";
 
 import { acMusic } from "./ac-music";
 import { ss4st } from "./ss4st";
@@ -50,6 +57,13 @@ export const projects: Project[] = [
   coinAndCastle,
   tinyKingdomManager,
   archimedesGames,
+  bitRaptor,
+  calmKing,
+  lgVegaMiniAdventure,
+  lightGrayOg,
+  monsterParty,
+  lgTactics,
+  houseDeck,
   starterBox,
   towerTest,
   // Music

@@ -31,3 +31,5 @@ yarn-error.log*
 # raw photo sources (multi-MB originals; cropped webps live in public/img)
 /assets/headshots-src
 /assets/video-src
+/assets/game-shots-src
+/public/img/shots
