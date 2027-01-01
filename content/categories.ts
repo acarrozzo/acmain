@@ -27,6 +27,7 @@ export const categories: Category[] = [
       "quickframe-marketplace",
       "newsday-com",
       "newsday-interactives",
+      "newsdaytv",
       "product-builders-podcast",
     ],
     also: ["light-gray"],

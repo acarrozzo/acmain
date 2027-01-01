@@ -1,41 +1,90 @@
 import { Fragment } from "react";
 import { A, isExternal } from "@/components/A";
 import { Links } from "@/components/home/Blocks";
-import { fronts, type Column, type FrontId, type Item, type Row } from "@/content/fronts";
+import { tops, TOP_LOOKS } from "@/content/front-tops";
+import { fronts, type Column, type FrontId, type Item, type LeadLook, type Row } from "@/content/fronts";
 import { home } from "@/content/home";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
 import type { Category } from "@/content/types";
 import { alsoInCategory, categoryById, projectPath } from "@/lib/content";
+import { DEV_TOOLS } from "@/lib/dev";
 import { fill, piece, pieceCount, type Piece } from "@/lib/fronts";
+import { FrontTune, type TuneGroup } from "./FrontTune";
+
+/** The lockup's three ways of drawing its side pieces, and the top item's sizes: what the temporary picker offers. */
+const COLS: { id: "pictures" | "thumbs" | "thumbs-r"; label: string }[] = [
+  { id: "thumbs-r", label: "Large first, small pictures on the right" },
+  { id: "thumbs", label: "Large first, small after" },
+  { id: "pictures", label: "All large" },
+];
+const LEADS: { id: LeadLook; label: string }[] = [
+  { id: "row", label: "Row, small picture" },
+  { id: "row-m", label: "Row, medium picture" },
+  { id: "row-l", label: "Row, large picture" },
+  { id: "slim", label: "Slim panel" },
+  { id: "banner", label: "Banner" },
+  { id: "panel", label: "Panel (was)" },
+];
+const isPictured = (c: Column) => c.show === "pictures" || c.show === "thumbs" || c.show === "thumbs-r";
 
 /**
- * A front: Home, Design, Games or Music. The page's sentence, centred, then the rows that
- * content/fronts.ts lists for it. The site's bar and footer are drawn by the page around it.
+ * A front: Home, Design, Games or Music. The page's top, then the rows that content/fronts.ts lists
+ * for it. The site's bar and footer are drawn by the page around it.
  * Styles: the "fronts" block in app/home.css, every class starting `f-`.
+ *
+ * The options a front has (how its top is set and worded, how the lockup draws its side pieces, how
+ * large the top item is) sit on `main` as attributes and the styles read them. In development every
+ * option is drawn, so the temporary picker can flip between them; the live site draws only the ones
+ * content/fronts.ts names.
  */
 export function Front({ page }: { page: FrontId }) {
   const cat = page === "home" ? undefined : categoryById(page);
+  const f = fronts[page];
+  const lockup = f.rows.find((r) => r.style === "three-cols" && isPictured(r.left));
+  const cols = lockup?.style === "three-cols" ? lockup.left.show : undefined;
+  const capsule = f.rows.find((r) => r.style === "capsule");
+  const lead = capsule?.style === "capsule" ? capsule.look : undefined;
+
+  const groups: TuneGroup[] = [
+    { key: "top", label: "Top look", options: TOP_LOOKS.map((l) => ({ id: l.id, label: l.name })), initial: f.top.look },
+    { key: "copy", label: "Top text", options: tops[page].map((t) => ({ id: t.id, label: `${t.id} ${t.name}` })), initial: f.top.copy },
+    ...(cols ? [{ key: "cols", label: "Lockup", options: COLS, initial: cols }] : []),
+    ...(lead ? [{ key: "lead", label: "Top item", options: LEADS, initial: lead }] : []),
+  ];
+
   return (
-    <>
+    <main className="home h-wide front" data-top={f.top.look} data-copy={f.top.copy} data-cols={cols} data-lead={lead}>
       <Top page={page} cat={cat} />
-      {fronts[page].rows.map((row, i) => (
+      {f.rows.map((row, i) => (
         <div key={i} className={`f-row${i === 0 ? " f-first" : ""}${row.rule ? " f-rule" : ""}`}>
           <RowOf row={row} page={page} cat={cat} />
         </div>
       ))}
-    </>
+      {DEV_TOOLS && <FrontTune page={page} groups={groups} />}
+    </main>
   );
 }
 
+/**
+ * The top: a small line on the practice fronts, then the page's wording in the look content/fronts.ts
+ * names. A look sets either the short headline or the full sentence as the page's heading, with or
+ * without the supporting line.
+ */
 function Top({ page, cat }: { page: FrontId; cat?: Category }) {
-  if (!cat) return <div className="f-top"><h1 className="f-h1"><Links s={home.h1} /></h1></div>;
   const top = fronts[page].top;
+  const look = TOP_LOOKS.find((l) => l.id === top.look) ?? TOP_LOOKS[0];
+  const sets = DEV_TOOLS ? tops[page] : tops[page].filter((t) => t.id === top.copy);
   return (
     <div className="f-top">
-      {top.kicker && <div className="f-lab f-acc f-kick">{cat.name} · {pieceCount(cat.id)} pieces</div>}
-      <h1 className="f-h1">{cat.headline}</h1>
-      {top.intro && cat.intro[0] && <p className="f-lede">{cat.intro[0]}</p>}
+      {top.kicker && cat && <div className="f-lab f-acc f-kick">{cat.name} · {pieceCount(cat.id)} pieces</div>}
+      {sets.map((t) => (
+        <div key={t.id} className="f-copy" data-set={t.id}>
+          {(DEV_TOOLS || look.main === "head") && <h1 className="f-h1 f-head"><Links s={t.head} /></h1>}
+          {(DEV_TOOLS || look.main === "sentence") && <h1 className="f-h1 f-sent"><Links s={t.sentence} /></h1>}
+          {(DEV_TOOLS || look.line) && <p className="f-sup"><Links s={t.line} /></p>}
+        </div>
+      ))}
     </div>
   );
 }
@@ -44,7 +93,7 @@ function RowOf({ row, page, cat }: { row: Row; page: FrontId; cat?: Category }) 
   switch (row.style) {
     case "three-cols":
       return (
-        <section className="f-c3">
+        <section className={`f-c3${isPictured(row.left) || isPictured(row.right) ? " f-c3-pic" : ""}`}>
           <Col c={row.left} side="f-lft" cat={cat} />
           <Centre c={row.centre} page={page} />
           <Col c={row.right} side="f-rgt" cat={cat} />
@@ -76,15 +125,17 @@ function RowOf({ row, page, cat }: { row: Row; page: FrontId; cat?: Category }) 
             {p.image && <img src={p.image} alt="" />}
           </a>
           <div className="f-cap-body">
-            <div className="f-lab f-acc">{row.label}</div>
-            <h2 className="f-title"><a href={p.href}>{p.name}</a></h2>
-            <p>{p.line}</p>
-            {pr?.facts && pr.facts.length > 0 && (
-              <dl className="f-facts">
-                {pr.facts.map((f) => <Fragment key={f.label}><dt className="f-lab">{f.label}</dt><dd>{f.value}</dd></Fragment>)}
-              </dl>
-            )}
-            {pr?.tags && <div className="f-lab">{pr.tags.join(" · ")}</div>}
+            <div className="f-cap-text">
+              <div className="f-lab f-acc">{row.label}</div>
+              <h2 className="f-title"><a href={p.href}>{p.name}</a></h2>
+              <p>{p.line}</p>
+              {pr?.facts && pr.facts.length > 0 && (
+                <dl className="f-facts">
+                  {pr.facts.map((f) => <Fragment key={f.label}><dt className="f-lab">{f.label}</dt><dd>{f.value}</dd></Fragment>)}
+                </dl>
+              )}
+              {pr?.tags && <div className="f-lab f-tags">{pr.tags.join(" · ")}</div>}
+            </div>
             <div className="f-cap-end"><Cta p={p} /></div>
           </div>
         </section>
@@ -170,13 +221,14 @@ function Card({ p, line = true, count = false }: { p: Piece; line?: boolean; cou
   );
 }
 
-/** A picture over a name and a line: the first piece of a side column. */
-function Story({ p, first }: { p: Piece; first: boolean }) {
+/** A picture over a name and a line. `kind` swaps the line for the piece's kind as a small label over the name: a picture, a label, a name. */
+function Story({ p, first, kind = false }: { p: Piece; first: boolean; kind?: boolean }) {
   return (
-    <Box p={p} className={`f-story${first ? " f-1st" : ""}`}>
+    <Box p={p} className={`f-story${first ? " f-1st" : ""}${kind ? " f-kinded" : ""}`}>
       <Pic p={p} />
+      {kind && <div className="f-lab">{p.kind}</div>}
       <h3>{p.name}</h3>
-      {p.line && <p>{p.line}</p>}
+      {!kind && p.line && <p>{p.line}</p>}
     </Box>
   );
 }
@@ -190,7 +242,7 @@ function Headline({ p }: { p: Piece }) {
   );
 }
 
-/** A thumbnail beside a name and a line. `look` picks the size: "f-l" large, "f-s" small, "f-cnt" small with a count line. */
+/** A thumbnail beside a name and a line. `look` picks the size: "f-l" large, "f-t" a side column's (with "f-r", the thumbnail on the right), "f-s" small, "f-cnt" small with a count line. */
 function ThumbRow({ p, look }: { p: Piece; look: string }) {
   return (
     <Box p={p} className={`f-trow${look ? ` ${look}` : ""}`}>
@@ -258,15 +310,22 @@ function Play() {
 
 function Col({ c, side, cat }: { c: Column; side: "f-lft" | "f-rgt"; cat?: Category }) {
   const list = c.items.map(piece);
+  const draw = (show: Column["show"]) => {
+    if (show === "pictures") return list.map((p, i) => <Story key={p.key} p={p} first={i === 0} kind />);
+    if (show === "thumbs-r") return list.map((p, i) => (i === 0 ? <Story key={p.key} p={p} first /> : <ThumbRow key={p.key} p={p} look="f-t f-r" />));
+    if (show === "thumbs") return list.map((p, i) => (i === 0 ? <Story key={p.key} p={p} first /> : <ThumbRow key={p.key} p={p} look="f-t" />));
+    if (show === "story") return list.map((p, i) => (i === 0 ? <Story key={p.key} p={p} first /> : <Headline key={p.key} p={p} />));
+    return list.map((p) => <ThumbRow key={p.key} p={p} look={show === "counts" ? "f-cnt" : "f-s"} />);
+  };
+  /** A pictured column can be drawn three ways. In development all are there and the picker shows one. */
+  const ways: Column["show"][] = isPictured(c) && DEV_TOOLS ? ["thumbs-r", "thumbs", "pictures"] : [c.show];
   return (
     <div className={side}>
       <div className="f-collab">
         <span className="f-lab">{c.label}</span>
         {c.link && <A className="f-lab f-collink" href={c.link.href}>{fill(c.link.label, list.length)}{!isExternal(c.link.href) && " →"}</A>}
       </div>
-      {c.show === "story"
-        ? list.map((p, i) => (i === 0 ? <Story key={p.key} p={p} first /> : <Headline key={p.key} p={p} />))
-        : list.map((p) => <ThumbRow key={p.key} p={p} look={c.show === "counts" ? "f-cnt" : "f-s"} />)}
+      {ways.map((w) => <div key={w} className="f-list" data-cols={isPictured(c) ? w : undefined}>{draw(w)}</div>)}
       {c.aside === "intro" && cat?.intro[0] && <p className="f-aside">{cat.intro[0]}</p>}
     </div>
   );

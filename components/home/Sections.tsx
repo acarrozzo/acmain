@@ -10,6 +10,7 @@ function initials(p: Project) {
 }
 function years(p: Project) {
   if (!p.started) return "";
+  if (p.ended === p.started) return String(p.started);
   return p.ended ? `${p.started}–${String(p.ended).slice(2)}` : `${p.started}–`;
 }
 

@@ -33,7 +33,12 @@
 .h-hd nav .h-ctl .h-caret svg { width: 8px; height: 5px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .h-hd nav .h-ctl .h-caret[aria-expanded="true"] { color: var(--ink); }
 .h-hd nav .h-ctl .h-caret[aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (max-width: 559px) { .h-hd nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; padding-top: 8px; } }
+@media (max-width: 559px) {
+  .h-hd nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; padding-top: 8px; }
+  /* Five links fill the second row on a phone, so search and the theme switch sit on the first, across from the name. */
+  .h-hd:not(.h-fix) { position: relative; }
+  .h-hd:not(.h-fix) nav .h-ctl { position: absolute; top: 2px; right: 0; }
+}
 
 /* ---- the slim bar (components/home/Header.tsx) ----
    The same header, fixed to the top edge when the reader scrolls back up. `h-fix` takes it out of the page,
@@ -366,12 +371,12 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
   .h-tune input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
 }
 @media (max-width: 559px) {
-  /* A phone's resting header is two rows, 8px apart. Each row grows away from the other. */
+  /* A phone's resting header is two rows, 8px apart: the name and the icon buttons, then the links. Each row grows away from the other. */
   .h-hd:not(.h-fix) .h-nm::after { inset: -16px 0 -4px -16px; }
   .h-hd:not(.h-fix) nav > a::after { inset: -6px -8px -20px; }
-  .h-hd:not(.h-fix) .h-ctl button::after { inset: -4px -6px -18px; }
-  .h-hd:not(.h-fix) .h-ctl .h-split button:first-child::after { inset: -4px 0 -18px -6px; }
-  .h-hd:not(.h-fix) .h-ctl .h-split .h-caret::after { inset: -4px -14px -18px 0; }
+  .h-hd:not(.h-fix) .h-ctl button::after { inset: -18px -6px -4px; }
+  .h-hd:not(.h-fix) .h-ctl .h-split button:first-child::after { inset: -18px 0 -4px -6px; }
+  .h-hd:not(.h-fix) .h-ctl .h-split .h-caret::after { inset: -18px -14px -4px 0; }
 }
 
 /* TEMPORARY, development only: the "All screenshots" sheet at the bottom of game pages (components/ShotSheet.tsx). */
@@ -412,14 +417,42 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .front .f-lab { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
 .front .f-lab.f-acc { color: var(--accent); }
 
-/* the top: a small line, the page's sentence, a line or two under it */
+/* The top: a small line on the practice fronts, then the page's wording in one of seven looks (`data-top` on main;
+   content/front-tops.ts lists them). A wording has a short headline, a full sentence and a supporting line; each
+   look shows one or two of them. In development every wording is on the page and `data-copy` shows one. */
 .front .f-top { padding: 36px 0 32px; border-bottom: 1px solid var(--line); text-align: center; }
 .front .f-kick { margin-bottom: 12px; font-size: 11.5px; }
+.front .f-copy, .front .f-head, .front .f-sent, .front .f-sup { display: none; }
+.front[data-copy="1"] .f-copy[data-set="1"], .front[data-copy="2"] .f-copy[data-set="2"], .front[data-copy="3"] .f-copy[data-set="3"], .front[data-copy="4"] .f-copy[data-set="4"] { display: var(--f-copy, block); }
+.front:is([data-top="sentence"], [data-top="sentence-line"], [data-top="quiet"], [data-top="quiet-centre"]) .f-sent,
+.front:is([data-top="headline"], [data-top="statement"], [data-top="split"]) .f-head,
+.front:is([data-top="sentence-line"], [data-top="headline"], [data-top="split"]) .f-sup { display: block; }
 .front .f-h1 { max-width: 30em; margin-inline: auto; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.25; letter-spacing: -.015em; }
-.front .f-h1 a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
-.front .f-h1 a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
-.front .f-h1 .ext svg { width: .44em; height: .44em; margin-left: .12em; vertical-align: .44em; stroke-width: 1.7; }
-.front .f-lede { max-width: 62ch; margin: 14px auto 0; font-size: 15.5px; line-height: 1.55; text-wrap: balance; color: var(--muted); }
+.front :is(.f-h1, .f-sup) a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.front :is(.f-h1, .f-sup) a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
+.front :is(.f-h1, .f-sup) .ext svg { width: .44em; height: .44em; margin-left: .12em; vertical-align: .44em; stroke-width: 1.7; }
+.front .f-sup { max-width: 62ch; margin: 14px auto 0; font-size: 15.5px; line-height: 1.55; text-wrap: balance; color: var(--muted); }
+/* Headline + line: a short headline with one line under it. */
+.front[data-top="headline"] .f-top { padding: 44px 0 40px; }
+.front[data-top="headline"] .f-head { max-width: 20em; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -.022em; }
+.front[data-top="headline"] .f-sup { max-width: 56ch; margin-top: 16px; font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
+/* Statement: the short headline alone, as large as the fronts go. */
+.front[data-top="statement"] .f-top { padding: 52px 0 48px; }
+.front[data-top="statement"] .f-head { max-width: 16em; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -.026em; }
+/* Split: the headline on the left, its line on the right, their last lines level. */
+.front[data-top="split"] { --f-copy: grid; }
+.front[data-top="split"] .f-top { text-align: left; }
+.front[data-top="split"] .f-copy { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 64px; align-items: end; }
+.front[data-top="split"] .f-head { max-width: none; margin: 0; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.1; letter-spacing: -.02em; }
+.front[data-top="split"] .f-sup { max-width: 52ch; margin: 0 0 .2em; font-size: 17px; line-height: 1.5; text-wrap: pretty; color: var(--ink-soft); }
+@media (max-width: 699px) { .front[data-top="split"] .f-copy { grid-template-columns: minmax(0, 1fr); } }
+/* Quiet: one sentence at reading size, on the left or centred. */
+.front:is([data-top="quiet"], [data-top="quiet-centre"]) .f-top { padding: 22px 0 20px; }
+.front[data-top="quiet"] .f-top { text-align: left; }
+.front:is([data-top="quiet"], [data-top="quiet-centre"]) .f-kick { margin-bottom: 6px; }
+.front:is([data-top="quiet"], [data-top="quiet-centre"]) .f-sent { max-width: none; margin: 0; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.4; letter-spacing: -.005em; text-wrap: pretty; }
+/* Centred, it keeps the Sentence look's measure, so it never runs the width of the page. */
+.front[data-top="quiet-centre"] .f-sent { max-width: 30em; margin-inline: auto; text-wrap: balance; }
 
 /* a row, and the double rule some rows carry */
 .front .f-row { margin-top: 64px; }
@@ -486,6 +519,14 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .front .f-trow.f-l .f-pic:not(.f-sq) { aspect-ratio: 16 / 10; }
 .front .f-trow.f-l h3 { font-size: 19px; }
 .front .f-trow.f-l p { font-size: 15px; }
+.front .f-trow.f-t { --tw: 76px; gap: 12px; align-items: start; }
+.front .f-trow.f-t .f-pic:not(.f-sq) { aspect-ratio: 16 / 10; }
+.front .f-trow.f-t h3 { font-size: 16.5px; line-height: 1.25; }
+.front .f-trow.f-t p { font-size: 14px; line-height: 1.45; }
+/* The thumbnail on the right: every name in the column starts on its left edge. Placed by column, not by order,
+   so it stays beside the name when the line drops under them both (below). */
+.front .f-trow.f-r { grid-template-columns: minmax(0, 1fr) var(--tw, 72px); }
+.front .f-trow.f-r > .f-pic { grid-column: 2; grid-row: 1; }
 .front .f-trow.f-s, .front .f-trow.f-cnt { gap: 12px; }
 .front .f-trow.f-s { --tw: 52px; padding: 9px 0; }
 .front .f-trow.f-cnt { --tw: 44px; padding: 10px 0; align-items: start; }
@@ -499,6 +540,13 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .front .f-story.f-1st { padding-top: 0; border-top: 0; }
 .front .f-story h3 { margin: 12px 0 5px; font-size: 19px; line-height: 1.2; }
 .front .f-story p { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+/* A picture, a label, a name: the side pieces of a pictured lockup. */
+.front .f-story.f-kinded { padding: 16px 0; }
+.front .f-story.f-kinded.f-1st { padding-top: 0; }
+/* A square cover is cropped to the shape of its neighbours, so the three pieces of a column match. */
+.front .f-story.f-kinded .f-pic.f-sq { aspect-ratio: 16 / 10; }
+.front .f-story.f-kinded .f-lab { margin-top: 10px; font-size: 10.5px; }
+.front .f-story.f-kinded h3 { margin: 2px 0 0; font-size: 18px; }
 
 /* a lead piece's name, and its button */
 .front .f-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.05; letter-spacing: -.02em; }
@@ -523,6 +571,12 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .front .f-mid .f-note { max-width: 44ch; margin: 14px auto 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .front .f-mid .f-cta { margin-top: 20px; justify-content: center; }
 .front .f-mid .f-tags { margin-top: 16px; }
+/* A pictured lockup draws its side pieces one of three ways (`data-cols` on main). In development all three lists are on the page. */
+.front .f-list[data-cols] { display: none; }
+.front[data-cols="pictures"] .f-list[data-cols="pictures"], .front[data-cols="thumbs"] .f-list[data-cols="thumbs"], .front[data-cols="thumbs-r"] .f-list[data-cols="thumbs-r"] { display: block; }
+/* Thumbnail rows need wider side columns than stacked pictures do. Only on a wide screen: narrower, the row is two
+   columns or one (below), and this rule would outrank those. */
+@media (min-width: 900px) { .front:is([data-cols="thumbs"], [data-cols="thumbs-r"]) .f-c3.f-c3-pic { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.4fr) minmax(0, 1.2fr); } }
 .front .f-collab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 12px; }
 .front .f-collink { font-size: 10.5px; white-space: nowrap; }
 .front .f-aside { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; color: var(--muted); }
@@ -531,15 +585,33 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .front .f-np .f-lab { font-size: 10.5px; }
 .front .f-np b { display: block; margin-top: 2px; font-weight: 500; font-size: 17px; line-height: 1.3; }
 .front .f-np span { display: block; font-size: 14.5px; color: var(--muted); }
+/* Between a tablet and a wide screen the side columns are narrow: a small piece's line runs under its thumbnail
+   and name, at the column's full width, so it is not squeezed into eight short lines. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .front .f-trow.f-t { --tw: 64px; gap: 6px 12px; align-items: center; }
+  .front .f-trow.f-t > div { display: contents; }
+  .front .f-trow.f-t p { grid-column: 1 / -1; margin-top: 0; }
+}
 /* Narrower, the lead goes first at full width and the two lists sit side by side under it; on a phone they stack. */
 @media (max-width: 899px) {
   .front .f-c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .front .f-mid { order: -1; grid-column: 1 / -1; padding: 0 0 28px; border: 0; }
   .front .f-lft, .front .f-rgt { padding: 22px 0 0; border-top: 1px solid var(--line); }
 }
+@media (min-width: 560px) and (max-width: 899px) {
+  .front[data-cols="pictures"] .f-c3.f-c3-pic { grid-template-columns: minmax(0, 1fr); }
+  .front[data-cols="pictures"] .f-c3-pic .f-rgt { margin-top: 28px; }
+  .front[data-cols="pictures"] .f-list[data-cols="pictures"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .front[data-cols="pictures"] .f-c3-pic .f-story.f-kinded { padding: 0; border-top: 0; }
+}
 @media (max-width: 559px) {
   .front .f-c3 { grid-template-columns: minmax(0, 1fr); }
   .front .f-rgt { margin-top: 22px; }
+  /* Six full-width pictures would be a long way to scroll: on a phone each side piece is a row, its picture on the left. */
+  .front .f-story.f-kinded, .front .f-story.f-kinded.f-1st { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 14px; padding: 12px 0; }
+  .front .f-story.f-kinded .f-pic { grid-row: 1 / 3; align-self: center; }
+  .front .f-story.f-kinded .f-lab { align-self: end; margin-top: 0; }
+  .front .f-story.f-kinded h3 { align-self: start; }
 }
 
 /* a large lead with a column of stories beside it */
@@ -558,19 +630,68 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
   .front .f-ls-side .f-story { padding: 0; border-top: 0; }
 }
 
-/* one piece in a panel: its picture, then what there is to say about it */
+/* The top item: one piece with its picture, facts, tags and a button, in one of six looks (`data-lead` on main).
+   The parts are the same in every size; only their arrangement changes. */
 .front .f-cap { display: flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.front .f-cap-pic { flex: 999 1 520px; min-width: 0; display: block; background: var(--surface-2); }
+.front .f-cap-pic { position: relative; flex: 999 1 520px; min-width: 0; display: block; background: var(--surface-2); }
 .front .f-cap-pic img { width: 100%; height: 100%; min-height: 280px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 .front .f-cap-body { flex: 1 1 320px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.front .f-cap-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .front .f-cap-body .f-title { font-size: 34px; letter-spacing: -.015em; }
-.front .f-cap-body > p { max-width: 52ch; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.front .f-cap-text > p { max-width: 52ch; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
 .front .f-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; font-size: 14.5px; line-height: 1.45; }
 .front .f-facts dt { padding-top: 2px; font-size: 10.5px; }
 .front .f-facts dd { margin: 0; color: var(--ink-soft); }
 .front .f-cap-end { margin-top: auto; padding-top: 6px; }
 /* On a phone the picture keeps its own shape; the minimum height would crop its sides. */
 @media (max-width: 559px) { .front .f-cap-pic img { min-height: 0; } .front .f-cap-body { padding: 22px 20px 24px; } }
+
+/* Slim panel: the picture takes under half the width and is as tall as the text beside it. */
+@media (min-width: 700px) {
+  .front[data-lead="slim"] .f-cap { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); }
+  .front[data-lead="slim"] .f-cap-pic { min-height: 270px; }
+  .front[data-lead="slim"] .f-cap-pic img { position: absolute; inset: 0; min-height: 0; aspect-ratio: auto; object-position: left top; }
+  .front[data-lead="slim"] .f-cap-body { padding: 24px 28px; gap: 12px; }
+  .front[data-lead="slim"] .f-cap-text { gap: 10px; }
+  .front[data-lead="slim"] .f-cap-body .f-title { font-size: 30px; }
+}
+/* Banner: a wide strip of the picture, then the name, its line and the button on one row. */
+.front[data-lead="banner"] .f-cap { display: block; }
+.front[data-lead="banner"] .f-cap-pic { height: clamp(150px, 15.5vw, 210px); }
+.front[data-lead="banner"] .f-cap-pic img { position: absolute; inset: 0; min-height: 0; aspect-ratio: auto; }
+.front[data-lead="banner"] .f-cap-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 40px; padding: 18px 28px 20px; }
+.front[data-lead="banner"] .f-cap-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 28px; }
+.front[data-lead="banner"] .f-cap-text > .f-lab:first-child { grid-column: 1 / -1; }
+.front[data-lead="banner"] .f-cap-body .f-title { font-size: 30px; white-space: nowrap; }
+.front[data-lead="banner"] :is(.f-facts, .f-tags) { display: none; }
+.front[data-lead="banner"] .f-cap-end { margin: 0; padding: 0; }
+@media (max-width: 899px) {
+  .front[data-lead="banner"] .f-cap-body { grid-template-columns: minmax(0, 1fr); padding: 18px 20px 22px; }
+  .front[data-lead="banner"] .f-cap-text { grid-template-columns: minmax(0, 1fr); }
+  .front[data-lead="banner"] .f-cap-body .f-title { white-space: normal; }
+}
+/* Row: no panel. The picture at one of three widths with the text beside it, over a rule. The small one has
+   the button at the far end; the larger two stack it under the text, and the largest shows the facts too.
+   The picture is 16:9, the shape of a desktop screenshot, so one shows whole. */
+.front[data-lead^="row"] .f-cap { display: grid; grid-template-columns: var(--pw, minmax(0, 300px)) minmax(0, 1fr); align-items: center; gap: 20px 28px; padding-bottom: 28px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; overflow: visible; }
+.front[data-lead="row-m"] .f-cap { --pw: clamp(300px, 36%, 440px); column-gap: 36px; }
+.front[data-lead="row-l"] .f-cap { --pw: clamp(320px, 46%, 570px); column-gap: 40px; }
+.front[data-lead^="row"] .f-cap-pic { background: none; }
+.front[data-lead^="row"] .f-cap-pic img { height: auto; min-height: 0; aspect-ratio: 16 / 9; border-radius: 4px; border: 1px solid var(--line); }
+.front[data-lead^="row"] .f-cap-body { padding: 0; gap: 18px; }
+.front[data-lead="row"] .f-cap-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; }
+.front[data-lead^="row"] .f-cap-text { gap: 8px; }
+.front[data-lead="row-l"] .f-cap-text { gap: 10px; }
+.front[data-lead^="row"] .f-cap-body .f-title { font-size: 30px; }
+.front[data-lead="row-l"] .f-cap-body .f-title { font-size: 36px; }
+.front[data-lead="row-l"] .f-cap-text > p { font-size: 17px; }
+.front:is([data-lead="row"], [data-lead="row-m"]) .f-facts { display: none; }
+.front[data-lead^="row"] .f-cap-end { margin: 0; padding: 0; }
+@media (max-width: 1099px) { .front[data-lead="row"] .f-cap-body { grid-template-columns: minmax(0, 1fr); } }
+/* Narrower, the large row's text has no room for the facts as well. */
+@media (max-width: 899px) { .front[data-lead="row-l"] .f-facts { display: none; } }
+@media (max-width: 699px) { .front:is([data-lead="row-m"], [data-lead="row-l"]) .f-cap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 559px) { .front[data-lead="row"] .f-cap { grid-template-columns: minmax(0, 1fr); } }
 
 /* the practice's intro beside what it covers */
 .front .f-what { display: flex; flex-wrap: wrap; gap: 28px 56px; margin-top: 24px; }
@@ -608,3 +729,14 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
   .front .f-also { line-height: 2; }
   .front .f-also a::after { content: ""; position: absolute; inset: -4px -3px; }
 }
+
+/* TRIAL, development only: the bar for trying a front's options in place (components/front/FrontTune.tsx).
+   It borrows the look of the media selector (`.tune` in globals.css) and sits along the bottom edge, clear of the corner button
+   on its right and Next's own development badge on its left. */
+.front .f-tune { position: fixed; left: 62px; right: 54px; bottom: 14px; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: color-mix(in oklab, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .5); }
+.front .f-tune-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.front .f-tune-row > b { font-weight: 500; color: var(--ink-soft); }
+.front .f-tune-end { margin-left: auto; }
+.front .f-tune-end button { text-decoration: underline; text-underline-offset: 3px; }
+.front .f-tune i { font-style: normal; color: var(--accent); }
+.front .f-tune textarea { width: min(360px, 70vw); font: inherit; text-transform: none; letter-spacing: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 6px; }

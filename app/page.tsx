@@ -7,9 +7,7 @@ export default function Home() {
   return (
     <>
       <Masthead />
-      <main className="home h-wide front">
-        <Front page="home" />
-      </main>
+      <Front page="home" />
       <Footer />
     </>
   );

@@ -1,4 +1,5 @@
 import type { CategoryId } from "./types";
+import type { TopLook } from "./front-tops";
 
 /**
  * The four fronts: Home, Design, Games and Music. Each is the site's bar, the page's sentence, then a
@@ -24,14 +25,18 @@ export type Item = string | { name: string; line?: string };
 type Head = { heading: string; meta?: string; /** Makes the meta a link. */ metaHref?: string };
 
 /**
- * A side column of the three-column row. `show` is how its pieces are drawn: "story" is the first with
- * a picture and the rest as headlines, "rows" is small thumbnail rows, "counts" is rows with a count line.
+ * A side column of the three-column row. `show` is how its pieces are drawn:
+ * "thumbs-r" is the first with a large picture and the rest with a small one on the right of the text,
+ * so every name starts on the column's left edge, every piece with its line; "thumbs" is the same with
+ * the small picture on the left; "pictures" is every piece as a large picture over its kind and name, no line; "story"
+ * is the first with a picture and the rest as headlines with no picture; "rows" is small thumbnail rows;
+ * "counts" is rows with a count line.
  */
 export type Column = {
   label: string;
   link?: { label: string; href: string };
   items: Item[];
-  show: "story" | "rows" | "counts";
+  show: "pictures" | "thumbs" | "thumbs-r" | "story" | "rows" | "counts";
   /** A closing paragraph under the list. "intro" is the practice's own intro from content/categories.ts. */
   aside?: "intro";
 };
@@ -56,8 +61,15 @@ export type Row = { /** A double rule above the row. */ rule?: boolean } & (
     }
   /** A large lead with a column of pictured stories beside it. */
   | { style: "lead-side"; lead: string; note?: string; side: Item[] }
-  /** One piece in a panel: its picture, then its facts, tags and a button. */
-  | { style: "capsule"; lead: string; /** The small label over the name. */ label: string }
+  /**
+   * One piece at the top of a front, with its tags and a button. `look` is how much room it takes.
+   * No panel, the picture beside the text over a rule: "row" has a small picture and the button at the
+   * far end (about 200px tall on a wide screen), "row-m" a medium picture (about 280px), "row-l" a large
+   * one with the piece's facts (about 350px).
+   * A boxed panel: "panel" is a large picture beside a column of text (about 530px); "slim" is the same
+   * at about 310px; "banner" is a wide strip of the picture over one row of text (about 320px).
+   */
+  | { style: "capsule"; lead: string; /** The small label over the name. */ label: string; look: LeadLook }
   /** Picture cards, two, three or four across. An "Also" line of links can follow. */
   | ({ style: "cards"; across: 2 | 3 | 4; items: Item[]; alsoLabel?: string; also?: Item[] } & Head)
   /** A strip of square covers. `counts` adds each one's song count. */
@@ -72,9 +84,14 @@ export type Row = { /** A double rule above the row. */ rule?: boolean } & (
   | { style: "about" }
 );
 
+export type LeadLook = "row" | "row-m" | "row-l" | "panel" | "slim" | "banner";
+
 export type Front = {
-  /** The top: `kicker` is the small line over the sentence ("Games · 13 pieces"), `intro` the practice's intro under it. */
-  top: { kicker?: boolean; intro?: boolean };
+  /**
+   * The top. `look` is how it is set and `copy` which wording it uses, both from content/front-tops.ts;
+   * `kicker` is the small line over it ("Games · 13 pieces").
+   */
+  top: { look: TopLook; copy: string; kicker?: boolean };
   rows: Row[];
 };
 
@@ -82,17 +99,17 @@ const QF_NOTE = "Four case studies tell parts of it, each with a working piece y
 
 export const fronts: Record<FrontId, Front> = {
   home: {
-    top: {},
+    top: { look: "quiet-centre", copy: "1" },
     rows: [
       {
         style: "three-cols",
-        left: { label: "Featured projects", items: ["light-gray", "qf-mobile", "ac-music"], show: "story" },
+        left: { label: "Featured fun", items: ["bit-raptor", "tiny-kingdom-manager", "ac-music"], show: "thumbs-r" },
         centre: { project: "quickframe-ai", note: QF_NOTE, notes: ["how-i-work", "product-builders-podcast"] },
         right: {
           label: "More design",
           link: { label: "All {design}", href: "/work" },
           items: ["newsday-interactives", "quickframe-marketplace", "newsday-com"],
-          show: "story",
+          show: "thumbs-r",
         },
       },
       {
@@ -118,7 +135,7 @@ export const fronts: Record<FrontId, Front> = {
   },
 
   design: {
-    top: { kicker: true },
+    top: { look: "quiet-centre", copy: "1", kicker: true },
     rows: [
       { style: "lead-side", lead: "quickframe-ai", note: QF_NOTE, side: ["quickframe-marketplace", "newsday-interactives", "newsday-com"] },
       {
@@ -129,15 +146,16 @@ export const fronts: Record<FrontId, Front> = {
         meta: "{count}",
         items: ["qf-mobile", "qf-design-system", "enhance-prompt", "shipped-in-code"],
       },
+      { style: "thumb-rows", heading: "More from Newsday", meta: "{count}", size: "l", items: ["newsdaytv"] },
       { style: "thumb-rows", heading: "Notes", meta: "{count}", size: "l", items: ["how-i-work", "product-builders-podcast"] },
       { style: "what-intro" },
     ],
   },
 
   games: {
-    top: { kicker: true, intro: true },
+    top: { look: "quiet-centre", copy: "1", kicker: true },
     rows: [
-      { style: "capsule", lead: "light-gray", label: "Featured · Multiplayer world" },
+      { style: "capsule", lead: "light-gray", label: "Featured · Multiplayer world", look: "row-m" },
       {
         style: "cards",
         across: 3,
@@ -152,7 +170,7 @@ export const fronts: Record<FrontId, Front> = {
   },
 
   music: {
-    top: { kicker: true },
+    top: { look: "quiet-centre", copy: "1", kicker: true },
     rows: [
       {
         style: "three-cols",

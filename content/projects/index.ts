@@ -9,6 +9,7 @@ import { howIWork } from "./how-i-work";
 import { quickframeMarketplace } from "./quickframe-marketplace";
 import { newsdayCom } from "./newsday-com";
 import { newsdayInteractives } from "./newsday-interactives";
+import { newsdaytv } from "./newsdaytv";
 import { productBuildersPodcast } from "./product-builders-podcast";
 
 import { lightGray } from "./light-gray";
@@ -51,6 +52,7 @@ export const projects: Project[] = [
   quickframeMarketplace,
   newsdayCom,
   newsdayInteractives,
+  newsdaytv,
   productBuildersPodcast,
   // Games
   lightGray,

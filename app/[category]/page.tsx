@@ -28,9 +28,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   return (
     <>
       <Masthead />
-      <main className="home h-wide front">
-        <Front page={w.id} />
-      </main>
+      <Front page={w.id} />
       <Footer />
     </>
   );

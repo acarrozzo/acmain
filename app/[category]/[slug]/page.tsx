@@ -61,7 +61,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
     ...(p.hero ? [{ src: p.hero, caption: "Artwork" }] : []),
     ...(p.gallery ?? []).map((src, i) => ({ src, caption: `Screen ${i + 2}` })),
   ];
-  const years = p.started && p.ended ? `${p.started}–${p.ended}` : p.started ? `${p.started}–` : null;
+  /** A project that started and ended in the same year shows that one year. */
+  const years = p.started && p.ended ? (p.started === p.ended ? `${p.started}` : `${p.started}–${p.ended}`) : p.started ? `${p.started}–` : null;
 
   /**
    * A body with figures or clips is a story: it tells its story inline and

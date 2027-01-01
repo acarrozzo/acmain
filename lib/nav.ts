@@ -43,8 +43,9 @@ export const navItems: NavItem[] = [
   { label: "System", href: "/system" },
 ];
 
-/** The header: the practices and About. System is linked from the footer. */
+/** The header: Home, the practices and About. System is linked from the footer. */
 export const headerLinks = [
+  { label: "Home", href: "/" },
   ...categories.map((w) => ({ label: w.name, href: categoryPath(w) })),
   { label: "About", href: "/about" },
 ];
