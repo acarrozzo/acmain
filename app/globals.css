@@ -94,67 +94,33 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* The window's own color, behind everything. The page itself is painted by .page-slab below. */
+  background-color: var(--paper);
+  transition: background-color 0.4s ease;
 }
 
 body {
   overflow-x: clip; /* the orbit nebula bleeds past the viewport between ~900 and 1100px */
-  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
-  transition: background-color 0.4s ease, color 0.4s ease;
-  isolation: isolate;
+  transition: color 0.4s ease;
 }
 
 /* ---------------------------------------------------------------
-   The backdrop: a photo ghosted behind the top of every page and
-   dissolved to nothing before the fold. The images come in as
-   --bd-light / --bd-dark from the Backdrop component, so a category can
-   bring its own. Site default: daylight sky in light, forest in dark.
+   The page slab: every page sits on this one opaque sheet of paper
+   (app/layout.tsx). It is the sheet, not <body>, that carries the paper
+   color, so the layers under the page (components/UnderPage.tsx) stay
+   hidden until the browser's bounce pulls the sheet away from an edge.
+   It is at least a window tall, so a short page still covers them, and
+   it is its own stacking context, as <body> was before it.
    --------------------------------------------------------------- */
-.page-photo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1100px;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--bd-light);
-  background-size: cover;
-  background-position: center 34%;
-  opacity: 0.16;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
-}
-.dark .page-photo {
-  background-image: var(--bd-dark);
-  background-position: center 28%;
-  opacity: 0.24;
-}
-
-/* The bottom photo: hung from the footer (its positioned box), full
-   viewport width, rising 1100px up the page and dissolved to nothing
-   at its top so the last section melts into it. Both photos are
-   bottom-heavy (stars, grass), so they sit on the bottom edge. It reads
-   stronger than the top one because the night sky is nearly black and
-   the grass nearly white. */
-.page-photo-bottom {
-  top: auto;
-  bottom: 0;
-  left: 50%;
-  right: auto;
-  width: 100vw;
-  translate: -50% 0;
-  background-position: center bottom;
-  opacity: 0.3;
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
-          mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
-}
-.dark .page-photo-bottom {
-  background-position: center bottom;
-  opacity: 0.45;
+.page-slab {
+  isolation: isolate;
+  min-height: 100dvh;
+  background-color: var(--paper);
+  transition: background-color 0.4s ease;
 }
 
 /* ---------------- Type & utilities ---------------- */

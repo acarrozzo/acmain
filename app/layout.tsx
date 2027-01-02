@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, JetBrains_Mono } from "next/font/google";
 import { ThemeScript } from "@/components/ThemeScript";
 import { DevSwitch } from "@/components/DevSwitch";
+import { UnderPage } from "@/components/UnderPage";
 import { themeCss } from "@/lib/themes";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${fraunces.variable} ${jetbrains.variable}`}
+      data-under={site.under}
       suppressHydrationWarning
     >
       <head>
@@ -54,7 +56,8 @@ export default function RootLayout({
         <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
       </head>
       <body className="antialiased">
-        {children}
+        <UnderPage />
+        <div className="page-slab">{children}</div>
         <DevSwitch />
       </body>
     </html>

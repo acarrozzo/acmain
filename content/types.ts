@@ -25,8 +25,8 @@ export type Status =
 
 export type Link = { label: string; href: string };
 
-/** A ghosted photo behind the top of a page, one per theme. */
-export type Backdrop = { dark: string; light: string };
+/** What sits under the page, seen when the browser's bounce pulls the page past an edge. */
+export type UnderKind = "off" | "overworld" | "sky";
 
 /**
  * `date` is "YYYY-MM-DD", "YYYY-MM" or "YYYY" — use the precision you
@@ -198,8 +198,6 @@ export type Category = {
   also?: string[];
   /** Image for the category's tile on the home page. */
   hero?: string;
-  /** This category's own backdrop, on its door and its project pages. Defaults to the site's. */
-  backdrop?: Backdrop;
   sections?: CategorySection[];
   elsewhere?: Link[];
 };

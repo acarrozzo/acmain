@@ -1,3 +1,5 @@
+import type { UnderKind } from "./types";
+
 export const site = {
   /** The wordmark. Rendered as "AC." with the accent dot. */
   mark: "AC",
@@ -7,11 +9,16 @@ export const site = {
   title: "Anthony Carrozzo",
   tagline: "Design, games, music.",
   /**
-   * The photo ghosted behind the top of every page: the forest in dark,
-   * the daylight sky in light. A category can override it with its own
-   * `backdrop` in `content/categories.ts`.
+   * What sits under the page, seen only when the browser's bounce pulls the
+   * page past its top or bottom edge (components/UnderPage.tsx). "overworld"
+   * is a pixel map above and a cave below; "sky" is the photos in `underSky`;
+   * "off" shows plain paper.
    */
-  backdrop: { dark: "/img/bg/forest-dark.webp", light: "/img/bg/sky-light.webp" },
+  under: "overworld" as UnderKind,
+  underSky: {
+    top: { dark: "/img/bg/nebula-dark.webp", light: "/img/bg/sky-light.webp" },
+    bottom: { dark: "/img/bg/forest-dark.webp", light: "/img/bg/grass-light.webp" },
+  },
   description:
     "Anthony Carrozzo is a product designer from Long Island who has been designing for over twenty years and making games for longer. This is where anyone can learn what he's about: software, games, music, and what's being built right now.",
   email: "acarrozzo@gmail.com",

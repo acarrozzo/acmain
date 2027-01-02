@@ -12,10 +12,6 @@
 .home .h-k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
 .home button { font-family: inherit; }
 
-/* the forest, faint, fading out by mid-page */
-.h-forest { position: absolute; inset: 0 0 auto; height: 78vh; z-index: 0; pointer-events: none; background: var(--f-light) center top / cover no-repeat; opacity: .34; -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%); }
-.dark .h-forest { background-image: var(--f-dark); opacity: .2; }
-
 /* the header: one row, the name left, the nav right, a double rule under */
 .h-hd { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 20px; padding-bottom: 12px; border-bottom: 3px double var(--line-strong); min-height: 28px; }
 .h-hd .h-nm { font-size: 16px; white-space: nowrap; }
@@ -314,6 +310,31 @@ html:has(.lb, .h-lb) .h-hd.h-fix { visibility: hidden; }
 .tune-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tune-toggle svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .tune-toggle circle { fill: var(--surface); }
+/* ---------------------------------------------------------------
+   Under the page (components/UnderPage.tsx). Two layers fixed to the
+   window, one behind each half, both behind the page slab (.page-slab
+   in globals.css). They show only when the browser's bounce pulls the
+   slab past the top or the bottom. <html data-under> picks the layer.
+   They carry no background color of their own on purpose: Safari tints
+   its toolbar from colored bars fixed to the window's top edge.
+   --------------------------------------------------------------- */
+.under { display: none; position: fixed; left: 0; right: 0; height: 50vh; z-index: -1; overflow: hidden; pointer-events: none; }
+.under-top { top: 0; }
+.under-bot { bottom: 0; }
+html[data-under="overworld"] .under, html[data-under="sky"] .under { display: block; }
+/* overworld: the canvases, one canvas pixel per art pixel, scaled up by a whole number */
+.under canvas { display: none; position: absolute; left: 0; max-width: none; image-rendering: pixelated; }
+.under-top canvas { top: 0; }
+.under-bot canvas { bottom: 0; }
+html[data-under="overworld"] .under canvas { display: block; }
+/* sky and ground: the photos in site.underSky, attached once the page has loaded (data-under-ready) */
+html[data-under-ready][data-under="sky"] .under { background: var(--u-light) center / cover no-repeat; }
+html.dark[data-under-ready][data-under="sky"] .under { background-image: var(--u-dark); }
+html[data-under-ready][data-under="sky"] .under-top { background-position: center 30%; }
+html.dark[data-under-ready][data-under="sky"] .under-top { background-position: center 70%; }
+html[data-under-ready][data-under="sky"] .under-bot { background-position: center 85%; }
+html.dark[data-under-ready][data-under="sky"] .under-bot { background-position: center 45%; }
+@media print { .under { display: none !important; } }
 /* The arrow after a link that leaves the site (components/A.tsx). It stays on the line with the word before it. */
 .ext { white-space: nowrap; }
 .ext svg { display: inline-block; width: .7em; height: .7em; margin-left: .32em; vertical-align: baseline; fill: none; stroke: currentColor; stroke-width: 1.4; overflow: visible; }

@@ -93,12 +93,3 @@ export function HomeFooter() {
     </footer>
   );
 }
-
-/** The forest, faint, behind the top of the page; the sky in light mode. Gone by mid-page. */
-/** Set to true to bring the faint forest / sky backdrop back behind the top of every page. */
-const BACKDROP = false;
-
-export function Forest() {
-  if (!BACKDROP) return null;
-  return <div className="h-forest" aria-hidden="true" style={{ "--f-dark": `url("${site.backdrop.dark}")`, "--f-light": `url("${site.backdrop.light}")` } as React.CSSProperties} />;
-}
