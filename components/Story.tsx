@@ -14,6 +14,10 @@ function recFig(f: Figure): Display {
 }
 
 type GalleryApi = { figures: Figure[]; open: (i: number) => void };
+
+/** Every picture the viewer can show: each figure, then the phones drawn beside it, which share its caption. */
+const slidesOf = (figures: Figure[]): Figure[] =>
+  figures.flatMap((f) => [f, ...(f.more ?? []).map((m) => ({ image: m.image, alt: m.alt, caption: f.caption }))]);
 const GalleryCtx = createContext<GalleryApi | null>(null);
 
 /**
@@ -27,10 +31,11 @@ export function Gallery({ figures, children }: { figures: Figure[]; children: Re
   const [at, setAt] = useState<number | null>(null);
   const open = useCallback((i: number) => setAt(i), []);
   if (parent) return <>{children}</>;
+  const slides = slidesOf(figures);
   return (
-    <GalleryCtx.Provider value={{ figures, open }}>
+    <GalleryCtx.Provider value={{ figures: slides, open }}>
       {children}
-      {at !== null && <Lightbox figures={figures} start={at} onClose={() => setAt(null)} />}
+      {at !== null && <Lightbox figures={slides} start={at} onClose={() => setAt(null)} />}
     </GalleryCtx.Provider>
   );
 }
@@ -42,7 +47,17 @@ export function Gallery({ figures, children }: { figures: Figure[]; children: Re
  */
 export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
   const g = useContext(GalleryCtx);
-  const i = g ? g.figures.findIndex((x) => x.image === f.image) : -1;
+  /** Wrap a picture in the button that opens it in the viewer, at its own place. */
+  const zoom = (src: string, node: React.ReactNode) => {
+    const n = g ? g.figures.findIndex((x) => x.image === src) : -1;
+    return g && n >= 0 ? (
+      <button type="button" className="fig-btn" onClick={() => g.open(n)} aria-label={`Open image ${n + 1} of ${g.figures.length}`}>
+        {node}
+      </button>
+    ) : (
+      node
+    );
+  };
   const rec = recFig(f);
   const [d, setD] = useDisplay(f.image, rec);
   /** A cutout has no background of its own, so it only stands in when nothing is drawn behind or around the picture. */
@@ -55,10 +70,10 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
     </div>
   ) : f.device === "phone" ? (
     <div className="dev dev-phones">
-      <div className="dev-phone">{img}</div>
+      <div className="dev-phone">{zoom(f.image, img)}</div>
       {f.more?.map((m) => (
         <div key={m.image} className="dev-phone">
-          <img src={m.image} alt={m.alt} loading="lazy" decoding="async" />
+          {zoom(m.image, <img src={m.image} alt={m.alt} loading="lazy" decoding="async" />)}
         </div>
       ))}
     </div>
@@ -74,14 +89,8 @@ export function Fig({ f, lead }: { f: Figure; lead?: boolean }) {
       <div className="win-body">{img}</div>
     </div>
   );
-  const clickable =
-    g && i >= 0 ? (
-      <button type="button" className="fig-btn" onClick={() => g.open(i)} aria-label={`Open image ${i + 1} of ${g.figures.length}`}>
-        {art}
-      </button>
-    ) : (
-      art
-    );
+  /** Phones side by side are separate pictures, so each is its own button; anything else is one. */
+  const clickable = f.device === "phone" ? art : zoom(f.image, art);
   const cls = ["fig", "mx", lead && "fig-lead", f.plate && "fig-plate", f.half && "fig-half", f.device && "fig-dev", cut && "fig-cut"].filter(Boolean).join(" ");
   return (
     <figure className={cls} data-frame={d.frame} data-w={d.width}>

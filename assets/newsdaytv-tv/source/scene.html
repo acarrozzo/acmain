@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+  The living-room TV pictures for the NewsdayTV page (/work/newsdaytv). This one file draws every room.
+    ?v=evening | day | close        which room
+    ?screen=home | rows | series    what is on the TV (the screen-*.jpg files beside this one,
+                                    16:9 captures of tv.newsday.com taken 1 Jan 2027)
+  To render one at 2400 x 1500, from this folder:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --window-size=1200,750 --force-device-scale-factor=2 --screenshot=out.png \
+      "file://$PWD/scene.html?v=evening&screen=home"
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 750px; overflow: hidden; background: #000; }
+  .room { position: relative; width: 1200px; height: 750px; overflow: hidden; }
+  .abs { position: absolute; }
+  .noise { inset: 0; opacity: var(--noise, .06); mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* ---------- shared pieces ---------- */
+  .wall { left: 0; top: 0; width: 100%; height: var(--floor-y); background: var(--wall); }
+  .base { left: 0; top: calc(var(--floor-y) - 13px); width: 100%; height: 13px; background: var(--base); box-shadow: 0 -1px 0 var(--base-hi) inset, 0 1px 0 rgba(0,0,0,.35); }
+  .floor { left: 0; top: var(--floor-y); width: 100%; bottom: 0; background: var(--floor); }
+  .floor i { position: absolute; left: 0; width: 100%; height: 1px; background: var(--plank); }
+  .glow { filter: blur(58px) saturate(1.5) brightness(1.55); opacity: var(--glow, .8); }
+  .glow img { width: 100%; height: 100%; display: block; }
+  .tv { background: #050608; padding: 6px; border-radius: 6px; box-shadow: 0 0 0 1px var(--tv-rim), var(--tv-shadow); }
+  .tv img { display: block; width: 100%; height: 100%; border-radius: 2px; }
+  .tv::after { content: ""; position: absolute; inset: 6px; border-radius: 2px; background: linear-gradient(118deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 32%); pointer-events: none; }
+  .tv b { position: absolute; left: 50%; bottom: 1.5px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.28); transform: translateX(-50%); }
+
+  .console { background: var(--wood); border-radius: 3px; box-shadow: var(--console-shadow); }
+  .console .top { position: absolute; left: -6px; right: -6px; top: -7px; height: 9px; border-radius: 2px; background: var(--wood-top); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .console .shine { position: absolute; left: 18%; right: 18%; top: -7px; height: 9px; background: radial-gradient(ellipse at 50% 0%, var(--shine), transparent 70%); }
+  .console .door { position: absolute; top: 9px; bottom: 7px; width: 1px; background: rgba(0,0,0,.32); box-shadow: 1px 0 0 rgba(255,255,255,.05); }
+  .console .leg { position: absolute; bottom: -17px; width: 9px; height: 17px; background: var(--leg); clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
+  .under { height: 26px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(12px); }
+  .bar { background: linear-gradient(#17181c, #0b0c0f); border-radius: 5px; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 3px 6px rgba(0,0,0,.4); }
+  .bar::after { content: ""; position: absolute; right: 14px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: #6fd3a0; opacity: .8; }
+
+  .book { height: 10px; border-radius: 1.5px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.12) inset; }
+  .vase { width: 30px; height: 42px; border-radius: 46% 46% 42% 42% / 38% 38% 52% 52%; background: var(--vase); box-shadow: -6px 0 10px rgba(0,0,0,.18) inset, 3px 0 6px rgba(255,255,255,.12) inset; }
+  .stem { width: 1.5px; background: var(--stem); transform-origin: bottom center; border-radius: 1px; }
+  .stem::after { content: ""; position: absolute; left: -3px; top: -4px; width: 7px; height: 9px; border-radius: 50%; background: var(--stem); }
+
+  .lamp-pole { width: 3px; background: var(--metal); }
+  .lamp-foot { height: 9px; border-radius: 50%; background: var(--metal); box-shadow: 0 4px 8px rgba(0,0,0,.45); }
+  .lamp-shade { clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%); background: var(--shade); }
+  .lamp-light { border-radius: 50%; background: radial-gradient(circle, var(--lamp-a), var(--lamp-b) 38%, transparent 70%); }
+
+  .pot { clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); background: var(--pot); }
+  .leaf { width: 20px; clip-path: polygon(50% 0, 88% 22%, 100% 52%, 76% 100%, 24% 100%, 0 52%, 12% 22%); background: linear-gradient(90deg, #1f3d2a, #3d6e49 40%, #6c9a6c 50%, #35633f 60%, #1c3726); transform-origin: bottom center; }
+  .leaf.b { background: linear-gradient(90deg, #284c35, #4b7f57 42%, #86ad7f 50%, #427551 58%, #254631); }
+
+  .sofa { background: var(--sofa); border-radius: 34px 34px 0 0; filter: blur(2.5px); box-shadow: 0 2px 0 var(--sofa-rim) inset, 0 -18px 40px rgba(0,0,0,.28); }
+  .cushion { background: var(--sofa); border-radius: 26px 26px 0 0; filter: blur(2.5px); box-shadow: 0 2px 0 var(--sofa-rim) inset; }
+  .vignette { inset: 0; background: radial-gradient(ellipse at 50% 42%, transparent 52%, var(--vig) 100%); pointer-events: none; }
+
+  /* ---------- evening ---------- */
+  .evening { --floor-y: 612px; --wall: linear-gradient(180deg, #141820 0%, #1a1f2a 52%, #12161d 100%); --base: #1e232d; --base-hi: rgba(255,255,255,.07);
+    --floor: linear-gradient(180deg, #2a2019 0%, #1d1611 45%, #100c09 100%); --plank: rgba(0,0,0,.34);
+    --tv-rim: rgba(255,255,255,.07); --tv-shadow: 0 26px 60px rgba(0,0,0,.65);
+    --wood: linear-gradient(180deg, #3d2c21 0%, #2b1f18 100%); --wood-top: linear-gradient(180deg, #58412f, #453223); --shine: rgba(150,180,235,.5); --leg: #150f0c;
+    --console-shadow: 0 1px 0 rgba(255,255,255,.05) inset; --vase: linear-gradient(90deg, #b8b1a4, #e4ddd0 55%, #a9a296); --stem: #8c7a5c;
+    --metal: #0c0d10; --shade: linear-gradient(180deg, #f6dcae, #e2b577); --lamp-a: rgba(255,205,140,.5); --lamp-b: rgba(255,180,105,.18);
+    --sofa: linear-gradient(180deg, #1b212d, #0b0d12); --sofa-rim: rgba(135,165,230,.42); --vig: rgba(0,0,0,.55); --noise: .07; }
+
+  /* ---------- daylight ---------- */
+  .day { --floor-y: 612px; --wall: linear-gradient(180deg, #e9e5dc 0%, #e3ded3 60%, #d8d2c6 100%); --base: #f3f0ea; --base-hi: rgba(255,255,255,.9);
+    --floor: linear-gradient(180deg, #c6ab86 0%, #b89b75 50%, #a48762 100%); --plank: rgba(90,60,30,.22);
+    --tv-rim: rgba(0,0,0,.25); --tv-shadow: 0 18px 38px rgba(70,52,34,.3), 0 3px 8px rgba(70,52,34,.2);
+    --wood: linear-gradient(180deg, #c9a779 0%, #b99567 100%); --wood-top: linear-gradient(180deg, #e0c39b, #cfae83); --shine: rgba(255,255,255,.35); --leg: #1b1b1d;
+    --console-shadow: 0 10px 18px rgba(70,50,30,.16); --vase: linear-gradient(90deg, #8d9aa3, #c3ccd2 55%, #7f8b93); --stem: #7d6a4c;
+    --metal: #1d1d20; --shade: linear-gradient(180deg, #f7f3ea, #e6dfd0); --lamp-a: rgba(255,255,255,0); --lamp-b: rgba(255,255,255,0);
+    --pot: linear-gradient(90deg, #b06a4a, #cf8763 50%, #a35f41);
+    --sofa: linear-gradient(180deg, #b9b3a8, #9d978c); --sofa-rim: rgba(255,255,255,.5); --vig: rgba(60,45,25,.22); --glow: .16; --noise: .05; }
+  .day .under { background: rgba(70,50,30,.38); }
+  .sun { clip-path: polygon(34% 0, 100% 0, 66% 100%, 0 100%); background: linear-gradient(180deg, rgba(255,250,236,.62), rgba(255,250,236,.3)); filter: blur(11px); }
+  .sun-floor { clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); background: rgba(255,246,222,.34); filter: blur(12px); }
+  .pot-rim { background: linear-gradient(90deg, #b8714f, #d9926d 50%, #ab6646); border-radius: 2px; }
+
+  /* ---------- close ---------- */
+  .close { --floor-y: 750px; --wall: linear-gradient(180deg, #12151c 0%, #191e28 60%, #141820 100%);
+    --tv-rim: rgba(255,255,255,.08); --tv-shadow: 0 30px 70px rgba(0,0,0,.7);
+    --wood: linear-gradient(180deg, #3b2b20 0%, #241a14 100%); --wood-top: linear-gradient(180deg, #5b4331, #46332430); --shine: rgba(150,180,235,.55); --leg: #150f0c;
+    --console-shadow: none; --vase: linear-gradient(90deg, #b8b1a4, #e4ddd0 55%, #a9a296); --stem: #8c7a5c;
+    --metal: #0c0d10; --shade: linear-gradient(180deg, #f6dcae, #e2b577); --lamp-a: rgba(255,205,140,.42); --lamp-b: rgba(255,180,105,.14);
+    --vig: rgba(0,0,0,.6); --glow: .85; --noise: .07; }
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const v = q.get("v") || "evening";
+  const screen = `screen-${q.get("screen") || "home"}.jpg`;
+  const at = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+  const el = (cls, style, inner = "") => `<div class="abs ${cls}" style="${style}">${inner}</div>`;
+
+  function tv(x, y, w) {
+    const h = Math.round((w * 9) / 16);
+    const gw = w * 1.16, gh = h * 1.34;
+    return (
+      el("glow", at(x - (gw - w) / 2, y - (gh - h) / 2, gw, gh), `<img src="${screen}">`) +
+      el("tv", at(x - 6, y - 6, w + 12, h + 12), `<img src="${screen}"><b></b>`)
+    );
+  }
+  function consoleUnit(x, y, w, h, doors = 3, legs = true) {
+    let inner = `<div class="top"></div><div class="shine"></div>`;
+    for (let i = 1; i <= doors; i++) inner += `<div class="door" style="left:${(100 * i) / (doors + 1)}%"></div>`;
+    if (legs) for (const p of [5, 35, 65, 95]) inner += `<div class="leg" style="left:calc(${p}% - 4px)"></div>`;
+    return el("console", at(x, y, w, h), inner);
+  }
+  const planks = (ys) => ys.map((y) => `<i style="top:${y}px"></i>`).join("");
+  const stems = (x, base, list) => list.map(([dx, len, rot]) => el("stem", `left:${x + dx}px;top:${base - len}px;height:${len}px;transform:rotate(${rot}deg);`)).join("");
+  const leaves = (x, base, list) => list.map(([dx, len, rot, w]) => el("leaf", `left:${x + dx}px;top:${base - len}px;height:${len}px;width:${w || 20}px;transform:rotate(${rot}deg);`)).join("");
+
+  let html = "";
+  if (v === "evening") {
+    html += el("wall", "");
+    html += el("lamp-light", at(905, 110, 420, 420));
+    html += tv(280, 108, 640);
+    html += el("base", "") + el("floor", "", planks([9, 24, 46, 78, 118]));
+    html += el("", at(330, 600, 540, 150) + "background:radial-gradient(ellipse at 50% 0%, rgba(110,140,210,.16), transparent 70%);");
+    html += el("under", at(215, 622, 770, 26));
+    html += consoleUnit(200, 534, 800, 86);
+    html += el("bar", at(455, 512, 290, 15));
+    // books and a vase, left
+    html += el("book", at(248, 517, 92, 10) + "background:#7b5a48;") + el("book", at(254, 507, 80, 10) + "background:#2d4656;") + el("book", at(250, 497, 72, 10) + "background:#b7a888;");
+    html += stems(956, 486, [[0, 38, -14], [6, 52, 3], [12, 34, 17]]);
+    html += el("vase", at(946, 485, 30, 42));
+    // floor lamp, right
+    html += el("lamp-shade", at(1066, 250, 96, 74));
+    html += el("lamp-pole", at(1112, 324, 3, 318)) + el("lamp-foot", at(1078, 637, 72, 9));
+    html += el("", at(1040, 324, 150, 150) + "background:radial-gradient(ellipse at 50% 0%, rgba(255,200,130,.22), transparent 70%);");
+    // sofa back in front
+    html += el("cushion", at(250, 672, 330, 90)) + el("cushion", at(620, 672, 330, 90));
+    html += el("sofa", at(150, 694, 900, 90));
+  }
+  if (v === "day") {
+    html += el("wall", "");
+    html += el("sun", at(6, 0, 170, 612)) + el("sun", at(150, 0, 170, 612));
+    html += tv(280, 112, 640);
+    html += el("base", "") + el("floor", "", planks([9, 24, 46, 78, 118]));
+    html += el("sun-floor", at(-70, 612, 190, 138)) + el("sun-floor", at(96, 612, 190, 138));
+    html += el("under", at(215, 624, 770, 24));
+    html += consoleUnit(200, 536, 800, 84);
+    html += el("bar", at(455, 514, 290, 15));
+    html += el("book", at(250, 519, 92, 10) + "background:#c9c2b4;") + el("book", at(256, 509, 80, 10) + "background:#41596a;") + el("book", at(252, 499, 72, 10) + "background:#b5533c;");
+    html += stems(956, 488, [[0, 40, -13], [6, 54, 2], [12, 36, 16]]);
+    html += el("vase", at(946, 487, 30, 42));
+    // snake plant on the floor, right
+    html += leaves(1076, 592, [[-24, 128, -17, 15], [-14, 186, -9, 17], [-3, 226, -2, 18], [8, 200, 5, 17], [19, 158, 12, 16], [30, 112, 20, 14]]);
+    html += leaves(1076, 592, [[-8, 150, -5, 14], [13, 132, 8, 13]]).replaceAll('class="abs leaf"', 'class="abs leaf b"');
+    html += el("pot", at(1042, 590, 86, 62)) + el("pot-rim", at(1038, 584, 94, 9));
+    html += el("under", at(1030, 642, 106, 16));
+    html += el("cushion", at(250, 674, 330, 90)) + el("cushion", at(620, 674, 330, 90));
+    html += el("sofa", at(150, 696, 900, 90));
+  }
+  if (v === "close") {
+    html += el("wall", "");
+    html += el("lamp-light", at(930, 250, 520, 520));
+    html += tv(120, 58, 960);
+    html += el("", at(160, 600, 880, 60) + "background:radial-gradient(ellipse at 50% 100%, rgba(120,150,220,.22), transparent 70%);");
+    html += consoleUnit(40, 676, 1120, 120, 3, false);
+    html += el("bar", at(410, 650, 380, 19));
+    html += el("book", at(112, 658, 104, 11) + "background:#7b5a48;") + el("book", at(118, 647, 92, 11) + "background:#2d4656;");
+    html += stems(1116, 628, [[0, 40, -14], [6, 56, 3], [12, 36, 17]]);
+    html += el("vase", at(1106, 627, 30, 42));
+  }
+  html += el("vignette", "") + el("noise", "");
+  document.body.innerHTML = `<div class="room ${v}">${html}</div>`;
+</script>
+</body>
+</html>
